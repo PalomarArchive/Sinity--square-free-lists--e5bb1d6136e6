@@ -70,6 +70,6 @@ An unchanged sweep proves the entire set of stationary inequalities at the same 
 
 Lean verified both theorems locally, including the finite inequalities. The computations above are independent implementations of the same mathematical argument. No human mathematical review or external certification is claimed.
 
-[Michał Basiura](https://orcid.org/0009-0005-4767-9414) (Sinity) directed the research and maintains this project. OpenAI Codex (GPT-6.3 Astra) and Claude Fable 5.2 agents developed and reviewed the argument. Codex agents wrote the formalization, implemented the checkers and prepared the text.
+Sinity directed the research and maintains this project. OpenAI Codex (GPT-6.3 Astra) and Claude Fable 5.2 agents developed and reviewed the argument. Codex agents wrote the formalization, implemented the checkers and prepared the text.
 
 The repository uses the [Apache License 2.0](LICENSE). See [NOTICE](NOTICE) for attribution of the formal problem. Cited works and dependencies retain their own licences.
