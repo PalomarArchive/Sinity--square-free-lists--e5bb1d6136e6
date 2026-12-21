@@ -1403,14 +1403,20 @@ theorem ceiling (h : Q18.GrowthInput) (s : State 13) (hs : simple.contains s)
       Transport.upper (Q18.scales h) Q22.book (rowKey s) k := by
   have hp := certificate.point (gid s).val (Nat.zero_le _) (gid s).isLt
   rw [show probe (gid s).val = s from state_gid hs] at hp
-  exact price_le hp hk
+  have e : bound false (rowKey s) k = Transport.upper (Q18.scales h) Q22.book (rowKey s) k := by
+    simp only [bound, Transport.upper, Q18.scales, Bool.false_eq_true, ↓reduceIte]
+    rfl
+  exact e ▸ price_le hp hk
 
 theorem creditPure_le (h : Q18.GrowthInput) (s : State 13) (hd : depth s = 13)
     (k : ℕ) (hk : k ≤ 22) : lane (creditPure (window s)) k * grid k ≤
       Transport.lower (Q18.scales h) Q22.book (rowKey s) k := by
   have hp := pure_ok (window s)
   rw [pure_label hd] at hp
-  exact price_le hp hk
+  have e : bound true (rowKey s) k = Transport.lower (Q18.scales h) Q22.book (rowKey s) k := by
+    simp only [bound, Transport.lower, Q18.scales, ↓reduceIte]
+    rfl
+  exact e ▸ price_le hp hk
 
 theorem creditPure_small (w : ℕ) : creditPure w < 2^367 := by
   have hp := pure_ok w
