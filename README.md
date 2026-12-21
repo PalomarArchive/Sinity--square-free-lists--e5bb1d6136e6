@@ -39,6 +39,17 @@ The 287 proof modules occupy about 500 MiB, largely integer witnesses. The proof
 
 The Lean proof and the computational proof below use different finite representations. For instance Lean covers 2,076,168 rows, including auxiliary histories. The computational checkers can test the numerical argument separately without building Lean.
 
+## The first new letter
+
+[CheckChain.lean](lean/CheckChain.lean) gives a second way to derive the fixed-list result. Suppose we have already written a square-free word using at most three letters. We can keep naming those letters by distinct digits until a fourth letter first appears. The induction reduces the comparison to two questions.
+
+1. **Three letters.** Can we continue `012` in at least as many ways as `010` for each remaining length, using the same three letters?
+2. **A fourth letter.** Suppose the prefix uses all three letters. After appending a fresh letter, do arbitrary future three-element lists give at least as many continuations as appending any one old letter and staying with the original alphabet?
+
+The file proves both comparisons and combines them. It uses the verified tables directly and does not import the main theorem. The second comparison is a stronger statement about individual prefixes. The fresh-letter criterion and matching argument were proposed by @BeiningWu on the [Left to Solve problem desk](https://lefttosolve.com/p/square-free-words-from-three-letter-lists) on 19 December 2026.
+
+After the build above, run `lake env lean CheckChain.lean` in the `lean` directory. The file reports the axioms for `SquareFreeLists.Rooted.h1`, `.h2` and `.by_reduction`.
+
 ## Reproduce the computations
 
 Use Python 3.10 or newer and a C++20 compiler with unsigned 128-bit integers. There are no third-party Python packages. From this directory run
