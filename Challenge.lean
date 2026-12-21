@@ -26,6 +26,7 @@ square-free words of length `n` that the rule `choices` permits.
 
 namespace OMA.S_square_free_words_from_three_letter_lists
 
+set_option backward.proofsInPublic true in
 /-- In every pair of adjacent, equally long nonempty blocks, at least one
 corresponding pair of letters differs. Positions are indexed from zero. -/
 def SquareFree {α : Type} {n : ℕ} (w : Fin n → α) : Prop :=
