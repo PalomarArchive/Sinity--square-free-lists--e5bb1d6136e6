@@ -131,4 +131,4 @@ The last argument is the maximum number of stationary sweeps. The program fails 
 
 All seed comparisons passed at every short horizon and through the stationary computation. The maximum decrease was 0 at sweep 117, numbering from 0, with a minimum stationary seed gap of 4,362,263 in units of 10⁻⁸. This verifies (1) for every horizon. Combining it with the two bounds on assigned payments proves the theorem.
 
-Both this adaptive statement and the fixed-list conjecture have [complete proofs in Lean 4](lean/SquareFree.lean). The two numerical checkers give separate ways to verify the finite inequalities in these notes.
+Both this adaptive statement and the fixed-list conjecture have [complete proofs in Lean 4](SquareFree.lean). The two numerical checkers give separate ways to verify the finite inequalities in these notes.

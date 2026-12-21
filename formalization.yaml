@@ -1,0 +1,86 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "Square-free words from three-letter lists"
+  description: >-
+    For every n and every sequence of n three-element lists of letters, the
+    number of square-free words of length n that take each letter from its
+    list is at least the number of square-free words of length n over a fixed
+    three-letter alphabet. The same bound holds when each list may depend on
+    all letters chosen before it. This proves the counting comparison suggested
+    by Matthieu Rosenfeld. The proof compares the adaptive count with ternary
+    continuations through a potential on a finite automaton of recent
+    histories, and the Lean kernel checks the finite certificate: 1,627,781
+    states and 24,245,574 actions.
+  authors: ["Sinity"]
+  responsible_maintainers: ["Sinity"]
+  license: "Apache-2.0"
+classification:
+  arxiv: ["math.CO"]
+  msc2020: ["68R15", "05A20"]
+sources:
+  - title: "Avoiding squares over words with lists of size three"
+    authors: ["Matthieu Rosenfeld"]
+    type: paper
+    relationship: formalizes
+    id: "https://arxiv.org/abs/2611.26768"
+    note: "Section 8 states the counting question for three-element lists. The definitions follow the Left to Solve statement below."
+  - title: "Left to Solve statement square-free-words-from-three-letter-lists"
+    authors: ["Guillaume Baud", "Left to Solve contributors"]
+    type: other
+    relationship: formalizes
+    id: "https://github.com/lefttosolve2/open-math-agents/blob/a1b7838a4c0d924b38d9067664d5449f1b6970ab/statements/square-free-words-from-three-letter-lists.lean"
+    note: "SquareFree, listCount, ternaryCount and the statement of OMA.solution are taken from this formalization."
+  - title: "Avoiding squares over words with lists of size three amongst four symbols"
+    authors: ["Matthieu Rosenfeld"]
+    type: paper
+    relationship: background
+    id: "https://arxiv.org/abs/2104.09965v2"
+    note: "Page 10 suggests the comparison with the ternary count."
+status:
+  scope: >-
+    The fixed-list theorem for every length n ≥ 1 and every type of letters,
+    exactly as in the Left to Solve statement, and the adaptive version in
+    which each list may depend on the prefix chosen so far.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+automation:
+  methods:
+    - method: agent
+      models: ["OpenAI GPT-6.3 Astra", "Anthropic Claude Fable 5.2", "Anthropic Claude Opus 5.5"]
+      framework: "OpenAI Codex and Claude Code"
+      tool_setup: >-
+        Coordinated agents developed the argument, computed the certificate
+        with two independent exact checkers, and wrote the Lean proof. Lean
+        and Mathlib checked it; Comparator, con-ron and NanoDa check the
+        submitted snapshot.
+      prompting_notes: "Solve the Left to Solve problem square-free-words-from-three-letter-lists with a complete Lean proof."
+  spend_usd: "Subscription usage, cost not separately measured."
+  notes: >-
+    Sinity directed the project. AI agents developed the mathematics, the
+    Lean proof and the exposition. The Lean development was ported to Lean
+    4.37.1 and the module system for this snapshot; the charge table is
+    stored as a dictionary of distinct rows, with the same values.
+fidelity:
+  divergences: >-
+    None in the formal statement of OMA.solution relative to the Left to
+    Solve formalization. The adaptive count countFrom is defined here. The
+    Lean certificate covers 2,076,168 rows, including auxiliary histories,
+    and differs in representation from the paper's computational checkers.
+review:
+  status: agent-reviewed
+  reviewers: ["OpenAI Codex agents", "Anthropic Claude agents"]
+  notes: "No human mathematical review is claimed."
+alignment:
+  namespace: "SquareFreeLists"
+  statements:
+    - source: "Rosenfeld, Section 8, fixed lists (Left to Solve statement)"
+      lean: "OMA.solution"
+      module: "Solution"
+      status: proved
+    - source: "Rosenfeld, adaptive lists"
+      lean: "SquareFreeLists.adaptive"
+      module: "Solution"
+      status: proved
+acknowledgements: "Matthieu Rosenfeld, Guillaume Baud and the Left to Solve contributors, BeiningWu for the first-new-letter reduction, and the Lean and Mathlib communities."

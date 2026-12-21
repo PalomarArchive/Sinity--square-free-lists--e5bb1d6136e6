@@ -1,6 +1,6 @@
 # Square-free words from adaptive lists
 
-[Read the paper](square-free-lists.pdf) · [LaTeX source](square-free-lists.tex) · [Lean theorems](lean/SquareFree.lean) · [Proof notes](proof.md) · [Ternary estimates](transfer/q.md)
+[Read the paper](square-free-lists.pdf) · [LaTeX source](square-free-lists.tex) · [Lean theorems](SquareFree.lean) · [Proof notes](proof.md) · [Ternary estimates](transfer/q.md)
 
 A square is a nonempty block repeated immediately, as in the last four letters of `012020`. At each step you have a choice of three different letters. The list may depend on every letter chosen so far. How few square-free words of length *n* can such a rule leave?
 
@@ -10,17 +10,16 @@ This is a computer-assisted proof of the counting comparison suggested in [Rosen
 
 ## Verify the theorems in Lean
 
-The [main file](lean/SquareFree.lean) proves the fixed-list conjecture as `OMA.solution` and the adaptive version as `SquareFreeLists.adaptive`. [Check.lean](lean/Check.lean) repeats the [catalogue definitions](https://github.com/lefttosolve2/open-math-agents/blob/a1b7838a4c0d924b38d9067664d5449f1b6970ab/statements/square-free-words-from-three-letter-lists.lean) in a fresh namespace and uses `OMA.solution` as the proof term for the original statement.
+The [main file](SquareFree.lean) proves the fixed-list conjecture as `OMA.solution` and the adaptive version as `SquareFreeLists.adaptive`. [Check.lean](Check.lean) repeats the [catalogue definitions](https://github.com/lefttosolve2/open-math-agents/blob/a1b7838a4c0d924b38d9067664d5449f1b6970ab/statements/square-free-words-from-three-letter-lists.lean) in a fresh namespace and uses `OMA.solution` as the proof term for the original statement.
 
 From a fresh clone with [elan](https://github.com/leanprover/elan), Git and Python 3.10 or later, run
 
 ```sh
-cd lean
 lake exe cache get
 python3 build.py -j 2
 ```
 
-The toolchain is Lean 4.33.1. The manifest pins Mathlib and its dependencies. The build script asks Lake for small batches in dependency order to limit simultaneous Lean processes. Use `-j 1` for a serial build. Repeating the command reuses finished modules. Budget hours for a full build. The final check prints
+The toolchain is Lean 4.37.1, and every Lean file uses the module system. [Challenge.lean](Challenge.lean) states both theorems with the catalogue definitions and [comparator.json](comparator.json) lets [Comparator](https://github.com/leanprover/comparator) check them against [Solution.lean](Solution.lean). The manifest pins Mathlib and its dependencies. The build script asks Lake for small batches in dependency order to limit simultaneous Lean processes. Use `-j 1` for a serial build. Repeating the command reuses finished modules. Budget hours for a full build. The final check prints
 
 ```text
 'Catalogue.main' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -28,27 +27,27 @@ The toolchain is Lean 4.33.1. The manifest pins Mathlib and its dependencies. Th
 'SquareFreeLists.adaptive' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```
 
-The 287 proof modules occupy about 500 MiB, largely integer witnesses. The proof verifies their properties in the Lean kernel. It does not rely on the C++ or Python checkers, native evaluation, or an imported theorem about this problem.
+The 289 proof modules occupy about 425 MiB, largely integer witnesses. The charge table is stored as 686 distinct rows and their positions. The proof verifies their properties in the Lean kernel. It does not rely on the C++ or Python checkers, native evaluation, or an imported theorem about this problem.
 
 | Where to start | What to look for |
 |---|---|
-| [Core](lean/SquareFree/Core.lean) and [Adaptive](lean/SquareFree/Adaptive.lean) | Comparison with ternary continuations and accounting for forbidden squares |
-| [Final](lean/SquareFree/Final.lean) | The actual certificate and the proof that it meets the comparison theorem's hypotheses |
-| [ActualNumeric](lean/SquareFree/ActualNumeric.lean) and [ActualPairs](lean/SquareFree/ActualPairs.lean) | How the finite inequalities imply the required bounds |
-| [QueryBatchAll](lean/SquareFree/QueryBatchAll.lean) | Assembly of 66 batches of exact checks |
+| [Core](SquareFree/Core.lean) and [Adaptive](SquareFree/Adaptive.lean) | Comparison with ternary continuations and accounting for forbidden squares |
+| [Final](SquareFree/Final.lean) | The actual certificate and the proof that it meets the comparison theorem's hypotheses |
+| [ActualNumeric](SquareFree/ActualNumeric.lean) and [ActualPairs](SquareFree/ActualPairs.lean) | How the finite inequalities imply the required bounds |
+| [QueryBatchAll](SquareFree/QueryBatchAll.lean) | Assembly of 66 batches of exact checks |
 
 The Lean proof and the computational proof below use different finite representations. For instance Lean covers 2,076,168 rows, including auxiliary histories. The computational checkers can test the numerical argument separately without building Lean.
 
 ## The first new letter
 
-[CheckChain.lean](lean/CheckChain.lean) gives a second way to derive the fixed-list result. Suppose we have already written a square-free word using at most three letters. We can keep naming those letters by distinct digits until a fourth letter first appears. The induction reduces the comparison to two questions.
+[CheckChain.lean](CheckChain.lean) gives a second way to derive the fixed-list result. Suppose we have already written a square-free word using at most three letters. We can keep naming those letters by distinct digits until a fourth letter first appears. The induction reduces the comparison to two questions.
 
 1. **Three letters.** Can we continue `012` in at least as many ways as `010` for each remaining length, using the same three letters?
 2. **A fourth letter.** Suppose the prefix uses all three letters. After appending a fresh letter, do arbitrary future three-element lists give at least as many continuations as appending any one old letter and staying with the original alphabet?
 
 The file proves both comparisons and combines them. It uses the verified tables directly and does not import the main theorem. The second comparison is a stronger statement about individual prefixes. The fresh-letter criterion and matching argument were proposed by @BeiningWu on the [Left to Solve problem desk](https://lefttosolve.com/p/square-free-words-from-three-letter-lists) on 19 December 2026.
 
-After the build above, run `lake env lean CheckChain.lean` in the `lean` directory. The file reports the axioms for `SquareFreeLists.Rooted.h1`, `.h2` and `.by_reduction`.
+After the build above, run `lake env lean CheckChain.lean`. The file reports the axioms for `SquareFreeLists.Rooted.h1`, `.h2` and `.by_reduction`.
 
 ## Reproduce the computations
 
