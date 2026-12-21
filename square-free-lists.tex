@@ -1,0 +1,835 @@
+% Self-contained. Compile twice with pdfLaTeX using newpx and sourcesanspro.
+\documentclass[11pt,a4paper]{article}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+\usepackage[T1]{fontenc}
+\usepackage[top=25.5mm,bottom=25mm,left=30mm,right=27mm,headheight=24pt,headsep=20pt,footskip=32pt]{geometry}
+\usepackage{amsmath}
+\usepackage{newpxtext,newpxmath}
+\usepackage[scale=0.94]{sourcesanspro}
+\usepackage{microtype}
+\usepackage{tikz,fancyhdr,needspace}
+\usepackage[unicode,hidelinks]{hyperref}
+
+\definecolor{ink}{HTML}{152B38}
+\definecolor{bodyink}{HTML}{17232B}
+\definecolor{jade}{HTML}{006F68}
+\definecolor{muted}{HTML}{4B626B}
+\definecolor{thinrule}{HTML}{B9CDCC}
+\hypersetup{colorlinks=true,urlcolor=jade,linkcolor=jade,citecolor=jade,
+  pdfauthor={Michał Basiura},pdftitle={Square-free words from adaptive lists},
+  pdfsubject={An exact comparison for three-letter lists},
+  pdfkeywords={combinatorics on words, online nonrepetitive colouring, Thue, formal languages}}
+\urlstyle{same}
+\newcommand{\question}{https://arxiv.org/pdf/2611.26768\#page=13}
+\newcommand{\early}{https://arxiv.org/pdf/2104.09965v2\#page=10}
+\newcommand{\orcidurl}{https://orcid.org/0009-0005-4767-9414}
+\newcommand{\lts}{https://lefttosolve.com/p/square-free-words-from-three-letter-lists}
+\newcommand{\word}[1]{\textnormal{\texttt{#1}}}
+\newcommand{\pos}[1]{\left[#1\right]_{+}}
+\newcommand{\ee}{\varepsilon}
+\newcommand{\sq}{\hfill\textcolor{jade}{$\blacksquare$}}
+\newcommand{\bd}[1]{\textbf{\color{ink}#1}}
+\definecolor{clay}{HTML}{AC4D29}
+\definecolor{wash}{HTML}{EAF3F0}
+\definecolor{warm}{HTML}{F9EDE7}
+\setlength{\jot}{4pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.2pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{1.5em}
+\setlength{\abovedisplayskip}{7pt plus 1.5pt minus 1.5pt}
+\setlength{\belowdisplayskip}{7pt plus 1.5pt minus 1.5pt}
+\renewcommand{\baselinestretch}{1.04}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\brokenpenalty=7500
+\raggedbottom
+\newcommand{\smallcapline}[1]{{\sffamily\bfseries\fontsize{8.4}{10}\selectfont\textls[120]{#1}}}
+\newcommand{\hairline}{\par\nointerlineskip{\color{thinrule}\hrule height .45pt}\nointerlineskip}
+\newcommand{\masthead}[1]{{\color{muted}\sffamily\fontsize{9.2}{11}\selectfont #1}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\color{jade}\smallcapline{M. BASIURA}}
+\fancyhead[R]{\masthead{Square-free words from adaptive lists}}
+\fancyfoot[L]{\masthead{\href{\question}{Rosenfeld, §8}\hspace{1.2em}\textcolor{thinrule}{/}\hspace{1.2em}21 December 2026}}
+\fancyfoot[R]{\masthead{\textbf{\textcolor{ink}{\thepage}}\hspace{.6em}/\hspace{.6em}\pageref*{lastpage}}}
+\renewcommand{\headrulewidth}{.4pt}
+\renewcommand{\footrulewidth}{0pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{thinrule}\leaders\hrule height .4pt\hfill}}
+\fancypagestyle{opening}{
+  \fancyhead[L]{\color{jade}\smallcapline{COMBINATORICS ON WORDS}}
+  \fancyhead[R]{\masthead{21 December 2026}}
+  \fancyfoot[L]{\masthead{\href{\question}{The original conjecture}\hspace{1.2em}\textcolor{thinrule}{/}\hspace{1.2em}\hyperref[sec:replay]{Reproducing the computation}}}
+}
+
+\makeatletter
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}{-10pt plus -3pt minus -2pt}{2.6pt}%
+  {\color{jade}\sffamily\bfseries\fontsize{12.6}{15.5}\selectfont}}
+\renewcommand{\tagform@}[1]{\maketag@@@{\color{jade}\sffamily\small(\ignorespaces#1\unskip\@@italiccorr)}}
+\makeatother
+\newcommand{\parttitle}[2]{%
+  \Needspace{7\baselineskip}\par\addvspace{16pt}%
+  \phantomsection\pdfbookmark[1]{#2}{sec:#1}%
+  {\color{ink}\fontsize{18}{22}\selectfont\bfseries
+  \noindent\llap{\textcolor{jade}{\fontsize{15}{18}\selectfont #1}\hspace{11pt}}#2\par}%
+  \nobreak\vspace{1.5pt}\nobreak}
+\newcommand{\orient}[1]{\textcolor{jade}{\smallcapline{#1}}}
+\newcommand{\entry}[2]{\par\noindent\hangindent=1.7em\hangafter=1%
+  \makebox[1.7em][l]{\textcolor{jade}{\sffamily\bfseries #1}}#2\par}
+
+\begin{document}
+\color{bodyink}
+\thispagestyle{opening}
+\pdfbookmark[0]{Square-free words from adaptive lists}{title}
+\vspace*{1pt}
+{\fontsize{30.5}{34.5}\selectfont\bfseries\color{ink}
+Square-free words\\from adaptive lists\par}
+\vspace{-63pt}
+\noindent\hfill\begin{tikzpicture}[x=7.7mm,y=9.2mm,line cap=round,baseline=(base)]
+  \coordinate(base) at (0,-2.15);
+  \foreach \i in {-1,0,1}{
+    \draw[muted,line width=.75pt] (0,0)--(1.45*\i,-1);
+    \foreach \j in {-1,0,1}{
+      \ifnum\i=\j
+        \draw[clay,densely dotted,line width=.75pt] (1.45*\i,-1)--(1.45*\i+.46*\j,-2);
+        \draw[clay,line width=1pt] (1.45*\i+.46*\j-.071,-2.061)--(1.45*\i+.46*\j+.071,-1.939)
+          (1.45*\i+.46*\j-.071,-1.939)--(1.45*\i+.46*\j+.071,-2.061);
+      \else
+        \draw[jade,line width=.88pt] (1.45*\i,-1)--(1.45*\i+.46*\j,-2);
+        \fill[jade] (1.45*\i+.46*\j,-2) circle (2pt);
+      \fi}
+    \fill[ink] (1.45*\i,-1) circle (2.2pt);}
+  \fill[ink] (0,0) circle (2.6pt);
+\end{tikzpicture}\hspace{4pt}\par
+\vspace{10pt}
+{\sffamily\color{ink}\large\bfseries Michał Basiura}\hspace{1em}%
+{\sffamily\small\href{\orcidurl}{0009-0005-4767-9414}}\hfill
+{\sffamily\small\href{\question}{Rosenfeld's counting problem}}\par
+{\sffamily\small\color{muted}Research directed by Michał Basiura. AI systems developed the proof, code and exposition.}
+
+\vspace{8pt}
+A \emph{square} is two consecutive copies of the same nonempty block. For example,
+\word{012102} is square-free, whereas \word{01\textcolor{clay}{2020}} ends in a square.
+Write $T_n$ for the number of square-free words of length $n$ on the alphabet
+$\{0,1,2\}$. What happens if the available letters can change at every step?
+
+\vspace{10pt}
+\hairline
+\vspace{7pt}
+\orient{THEOREM}\par
+In a rooted tree of depth $n$, give every vertex at depth less than $n$ three children.
+Label its three outgoing edges by distinct letters, with no restriction on how the
+labels at different vertices are related. Then
+{\color{ink}\fontsize{14.8}{19}\selectfont
+\[
+   \#\{\text{square-free paths of length } n \text{ from the root}\}
+     \ \ge\ \textcolor{jade}{T_n}.
+\]}
+The bound is sharp for every $n$. Giving the same three letters at every vertex
+attains equality. The three crosses above show why only six of the nine paths
+of length two survive in that example.
+\vspace{9pt}
+\hairline
+\vspace{8pt}
+
+The outgoing list can depend on the entire word already read. Restricting the list to
+depend only on depth gives the fixed-list conjecture. Rosenfeld raised both versions
+in \href{\early}{2021} and returned to them in \href{\question}{2026}, after proving
+a lower bound of order $(5/4)^n$ and the existence of an online strategy for
+avoiding squares indefinitely.
+
+We prove the exact count by comparing each subtree with continuations over a
+fixed alphabet. When a fourth letter enters, a long repetition may escape a
+short check. We identify two earlier edges of that repetition and show how the
+surplus at those edges covers the entire loss. This leaves a finite collection of
+integer inequalities. A single stabilized vector suffices for all remaining lengths.
+
+\vfill
+{\small\sffamily\color{muted}\bd{Verification.} Lean 4 checks both the fixed and adaptive theorems.
+The \href{https://github.com/Sinity/square-free-lists}{source repository} includes the full formal proof and two exact computational checks.}
+
+\newpage
+\parttitle{1}{Comparing continuations}
+
+Write $F(s,j)$ for the number of ways to append $j$ letters to a word $s$ on a fixed
+three-letter alphabet while keeping the whole word square-free. Assign zero if
+$s$ already contains a square. The names of the letters do not matter, and any word
+on fewer letters can be embedded into a three-letter alphabet. In particular,
+$T_j=F(\ee,j)$ for the empty word $\ee$.
+
+For a word $u$ of the tree let $S(u)$ be its longest suffix using at most three
+letters. Its alphabet is the \emph{palette}. Once three different letters have appeared,
+these are the first three distinct letters encountered when reading $u$ backwards.
+An edge is \emph{fresh} if its letter lies outside a palette of size three. In all other
+cases its fee, defined below, is zero.
+
+\subsection*{The reference scale}
+Set $p=13$ and $k_0=50$. We use a positive sequence $W$ to measure the relative
+sizes of continuation counts. In Sections 8 and 9 we construct $W$ and prove
+\begin{equation}
+  \beta W_j\le W_{j+1}\le A W_j,\qquad
+  \beta=1.30143,\quad A=1.30177 .                         \tag{1}
+\end{equation}
+For every square-free ternary $s$ of length $3$ through $p$, the computation gives
+the exact values $F(s,j)$ for $0\le j<k_0$ and constants
+$\ell_s,u_s$ such that
+\begin{equation}
+    \ell_s W_j\le F(s,j)\le u_s W_j \qquad (j\ge k_0).     \tag{2}
+\end{equation}
+For example, $\ell_{\word{012}}=0.999008$ and $u_{\word{012}}=1.000407$.
+The width of the largest interval among the 217 histories, up to permutation,
+is $0.002803$. All decimal constants in the proof are exact rationals.
+
+We use the upper bound
+\[
+ M_0(s)=\max\left\{u_s,\ \max_{0\le j<k_0}\frac{F(s,j)}{W_j}\right\},
+\]
+rounded up to a multiple of $10^{-6}$. For $|s|>p$ use $M_0$ of its last $p$
+letters. A continuation of the whole word is a continuation of every suffix,
+so this convention preserves the upper bound.
+
+\subsection*{Why a comparison needs two kinds of information}
+The count $F(S(u),j)$ tests continuations on the palette against the ternary
+suffix alone. As the example in Section 3 shows, even the final letter of a
+missed square may belong to the current palette. A fresh letter can also have
+occurred earlier. The short
+periods at which it can complete a square are determined by a window of
+letters and their overlaps. Long squares require a second argument. We give
+that argument first, so that the finite check in Sections 6 and 7 has a precise
+list of inequalities to verify.
+
+\newpage
+\parttitle{2}{Accounting on the tree}
+
+Identify a vertex with the word on its path from the root. This is unambiguous
+because the labels of siblings are distinct. A vertex is \emph{valid} if its word is
+square-free. For a child $uz$ of a valid vertex $u$, use the following filter.
+
+\entry{1}{Reject if $uz$ ends in a square of period at most $p$. Here the period
+of $XX$ means $|X|$.}
+\entry{2}{Reject if $S(uz)$ contains any square.}
+
+Every valid child passes. Call an invalid child of a valid vertex that passes the
+filter a \emph{first error}. Every such word ends in a square $XX$ with $|X|>p$
+and $X$ containing at least four symbols. Otherwise the first or second test
+would reject it. Choose one such square for each first error.
+
+\subsection*{A local inequality}
+Fix the tree and its depth $n$. At a vertex $u$ put $j=n-|u|$, the number of
+steps still to be taken. Give every valid vertex and first error a nonnegative
+potential $H_j(u)$, and each edge ending at $uz$ a nonnegative fee $f(uz)$.
+Write $B(u)$ for the outgoing list. We require $H_n(\ee)=T_n$, $H_0\le1$ at
+valid leaves, and at every valid internal vertex
+\begin{equation}
+ H_j(u)\ \le\
+ \sum_{\substack{z\in B(u)\\uz\text{ passes}}}
+     \pos{H_{j-1}(uz)-f(uz)W_{j-1}} .                 \tag{3}
+\end{equation}
+The notation $[x]_+$ means $\max(x,0)$. Fees will be zero on every edge that
+is not fresh. The two components of a fresh fee will be specified separately.
+
+\subsection*{How to bound the errors}
+Starting at the root, keep only positive summands of (3) and stop each branch
+at the first error or at depth $n$. Sum over all retained valid internal vertices.
+Every internal potential except the root cancels. Thus $T_n$ is at most
+\begin{align*}
+ &\#\{\text{retained valid leaves}\}
+     +\sum_{\text{retained errors }w}\pos{H_k(w)-f(w)W_k}\\[-2pt]
+ &\hspace{36mm} -\sum_{\text{retained valid edges }v} f(v)W_{n-|v|},
+ \qquad k=n-|w|\ \text{in the first sum}.
+\end{align*}
+It suffices to assign each error's \emph{net cost}, the positive part just displayed,
+to valid edges strictly above it. Every such edge survives if the error survives.
+We may therefore bound the load at each edge using \emph{all} first errors.
+
+In particular the incoming fee of a first error reduces its own cost. This fee
+will never be needed by any other error, since every edge used to pay for
+a descendant ends at a valid vertex.
+
+\newpage
+\parttitle{3}{Two edges in a missed square}
+Write the chosen error as $w=PXX$ and put $q=|X|$. Let $t$ be the position
+of the last fresh edge in the first $X$, numbering the whole word from one.
+The first occurrence of a fourth distinct letter within $X$ is fresh, so $t$
+exists and at least three letters have already occurred inside this copy.
+
+\subsection*{The first edge}
+Immediately after $t$ the longest ternary suffix is a word $s$ of one of the
+two forms $\word{012},\word{0102}$ up to renaming. Indeed, just before $t$
+the last three letters are all different or have the form $\word{010}$. In the
+second case the preceding fourth letter is available in $X$ and differs from
+both letters of $\word{010}$, since adjacent equality and $\word{1010}$ are
+forbidden. Thus in both cases $s$ is preceded inside $X$ by a letter outside
+its palette $D$. Write $c=|s|$.
+
+If $r$ letters $y$ remain in the first copy, all of $y$ lies in $D$, by the choice
+of $t$. Put $U=sy$. The longest ternary suffix is $U$ both at the end of the
+first copy and at $w$. The outsider immediately preceding it is copied too.
+
+\subsection*{The echo}
+Let $x$ be the first letter of $X$ outside $D$, at position $h$ within the block.
+Write $X=ZxV$ and $a=t-(|P|+h)$. Then $Z$ uses only letters of $D$.
+The copy of $x$ at $t'=|P|+q+h$ is fresh, since the preceding ternary suffix is
+$UZ$. Both $t,t'$ are valid edges, with $|V|\ge |U|\ge3$. We have
+\begin{equation}
+ a\ge c,\quad q=a+r+h,\quad t'=t+r+h,\quad
+ e=|UZ|=c+r+h-1<q .                                   \tag{4}
+\end{equation}
+
+\vspace{8pt}\hairline\vspace{7pt}
+\orient{A SQUARE OF PERIOD FOURTEEN}\par
+\begin{center}
+\begin{tikzpicture}[x=4.9mm,y=6.4mm,line cap=round]
+  \foreach \i in {0,14}{
+    \fill[wash,rounded corners=1pt] (\i+7.54,-.45) rectangle (\i+14.46,.45);
+    \foreach \v [count=\j from 1] in {0,1,0,2,0,1,2,1,0,1,3,1,0,3}{
+      \node[font=\ttfamily\small,text=ink] at (\i+\j,0) {\v};}
+    \draw[muted,line width=.6pt] (\i+.64,.71)--(\i+3.36,.71);
+    \node[font=\small,text=muted] at (\i+2,1.15) {$Z$};
+    \draw[jade,line width=.6pt] (\i+7.7,.71)--(\i+14.3,.71);
+    \node[font=\small,text=jade] at (\i+11,1.15) {$U$};}
+  \draw[thinrule] (14.5,-.7)--(14.5,1.4);
+  \foreach \j/\z in {4/{t-a},11/t,18/{t'}} {
+    \draw[clay,line width=.8pt,rounded corners=1.3pt] (\j-.39,-.40) rectangle (\j+.39,.40);
+    \node[text=clay,font=\small] at (\j,-.98) {$\z$};}
+\end{tikzpicture}
+\end{center}
+\vspace{-6pt}
+{\small Here $P=\ee$, $s=\word{1013}$, $y=\word{103}$ and $Z=\word{010}$.
+The palette is $\{0,1,3\}$. The first $\word{2}$ lies seven places before
+$t=11$, and its copy at $t'=18$ ends the second charged edge.
+The complete square is the first repetition.}
+
+\subsection*{Reading the parameters}
+Here $q=14$, $h=4$, $a=7$, $r=3$ and $c=4$.
+At the end of the first copy the ternary suffix is $\word{1013103}$. Its length
+grows from seven to ten while the second copy spells $\word{010}$.
+Then $\word{2}$ arrives and changes the palette. By this point the last four
+letters agree with those fourteen places earlier. To finish the square,
+the remaining ten letters have to be $\word{0121013103}$.
+
+\newpage
+\parttitle{4}{Disjoint intervals pay for the echo}
+
+At the prefix ending at $t'$ put $j'=n-t'$ and $m=\max(p,e)+1$. Both are fixed
+by that prefix, regardless of the periods of the errors it pays for. Choose a rate
+$\rho=\rho(j')\ge0$. We allocate to the particular error with parameters $q,h$
+the following amount from this edge, where $l=\max(2,h)$:
+\begin{equation}
+    \rho W_{j'}\,\beta^{m-q}(1-\beta^{-l}).               \tag{5}
+\end{equation}
+
+\subsection*{A period can occur only once}
+The longest suffix of the prefix through $t'$ that agrees with its translate
+$q$ positions earlier has length exactly $h$. It includes $Zx$. One additional
+matching letter would give the same square shifted one place to the left,
+contradicting validity of the parent of $w$. When $P$ is empty there is no
+earlier letter to compare. Thus $q$ determines $h$ at this edge. The remaining
+$q-h$ letters are forced, being a copy of $V$. Since labels are distinct at each
+vertex, this prescribes at most one path, even under an adaptive rule.
+
+For two periods $q_1<q_2$ the occurrence of $x$ at offset $q_2$ cannot be in
+the $h_1-1$ letters preceding the occurrence at offset $q_1$: those letters
+are in the current palette before the echo and $x$ is outside it. Nor can the two
+occurrences be adjacent. Therefore $q_2-q_1\ge\max(2,h_1)$. By (4),
+$q\ge m$. The intervals $[q,q+l)$ are disjoint and lie in $[m,\infty)$.
+Telescoping the differences $\beta^{-q}-\beta^{-(q+l)}$ shows that (5) costs
+at most $\rho W_{j'}$ in total at the edge.
+
+\subsection*{The remaining amount}
+Put $k=n-|w|$. Suppose that $M(U)W_k$ bounds the net cost at $w$.
+We refine $M_0$ to such an $M$ below. From (4) we obtain
+\[
+  j'=k+q-h=k+a+r,\qquad n-t=k+q+r=k+a+2r+h .
+\]
+In view of (1), payment (5) is at least
+$\rho W_k\beta^{m-h}(1-\beta^{-l})$. Since $m-h=\max(p+1-h,c+r)$,
+the remainder can be met by taking from the first edge $t$ at most
+\begin{equation}
+ W_{n-t}\,\beta^{-a-2r-h}\,
+ \pos{M(U)-\rho\,\beta^{\max(p+1-h,c+r)}
+                       (1-\beta^{-\max(2,h)})}.            \tag{6}
+\end{equation}
+This uses (1) again to replace $W_k$ by $W_{n-t}\beta^{-(q+r)}$.
+The second rate will usually be $0.075$. For exceptional small $j'$ we
+charge less at the echo and use the exact short-horizon bound at the error.
+
+\newpage
+\parttitle{5}{Pricing the first edge}
+
+Fix the prefix ending at $t$. Read backwards, assigning offset zero to the new
+letter. For each outsider at offset $a\ge c$, let $Y$ be the maximal string on
+$D$ immediately \emph{before} this outsider, written in chronological order.
+The shape $s$ fixes the renaming of $D$ to $\{0,1,2\}$.
+
+\subsection*{All possible descendants}
+For this outsider sum (6), divided by $W_{n-t}\beta^{-a}$, over square-free
+$U=sy$ on $D$, $r=|y|\ge0$, and $1\le h\le |Y|+1$. Use only terms satisfying
+the following tests. Write $Z$ for the suffix of $Y$ of length $h-1$.
+
+\entry{1}{$a+r+h>p$, since a shorter square is caught by the filter.}
+\entry{2}{$UZ$ is square-free, since it ends immediately before the echo.}
+\entry{3}{If $|Y|\ge h$, the letter immediately preceding $Z$ in $Y$ differs from
+the last letter of $U$, by maximality of the match in Section 4.}
+
+Call the sum $d_c(a,Y)$, allowing upper bounds on individual terms.
+Every needed first payment is included. A given $(a,U,h)$ prescribes $y$,
+the starting point of $X$ and the whole second copy. It can contribute to at
+most one error below this prefix. Extra terms are harmless.
+
+\subsection*{Fees and exceptional horizons}
+Take $\rho(j')=0.075$ except for
+\[
+   \rho(4)=\rho(5)=0,\qquad \rho(6)=0.070,\qquad \rho(9)=0.064 .
+\]
+In the ordinary term use the rate $0.075$ and $M(U)$.
+Also try each exceptional $j'$ for which $k=j'-a-r\ge0$, replacing $M(U)$ by
+$F(U,k)/W_k$ and using the corresponding rate. Keep the largest resulting
+term, with its positive part. These cases have $|U|=c+r\le j'\le9$.
+The error potential in Section 7 is at most $F(U,k)$ for such $k$.
+
+We charge the first component on a fresh edge whenever $n-t\ge p+1$, as
+$q+r\ge p+1$. For the second component the prefix before the edge must
+contain the whole first copy, and $j'\ge q-h=a+r\ge3$. Also
+$h\le e-2$, so $j'\ge p+3-e$. Accordingly for a mixed parent we charge
+$\rho(j')$ whenever its length is at least $p$ and $j'+e\ge p+3$. For the
+other parents we use the safe overestimate $\rho(j')$ whenever their length
+is at least $p-1$ and $j'\ge3$. The two components add and are measured in
+units of $W$ at the child horizon. Each component is zero outside its stated conditions.
+
+\newpage
+\parttitle{5.1}{From an infinite sum to a finite scan}
+
+\subsection*{The two smaller caps}
+For $r=0$ the terminal edge is itself fresh. Indeed the preceding three distinct
+letters before $t$ already occur within the first $X$, and are seen again
+in the same order before its copy. At $k\ge13$ the terminal's own second
+fee is $0.075$. Its parent has length greater than $p$ and a ternary suffix
+of length at least three. Both charging rules apply in their respective cases.
+
+Thus for $U=\word{012}$ or $\word{0102}$ use
+\[
+ M(U)=\max\left\{M_0(U)-0.075,\ \max_{0\le k<13} F(U,k)/W_k\right\}
+\]
+rounded up to millionths. This gives $0.926171$ and $0.765499$, respectively.
+Neither key can occur for $r>0$: the only other way to reach length four
+starts with three different letters. For all other histories use $M=M_0$.
+The reduction applies only to the net cost in (6).
+
+\subsection*{Computing the sum at one outsider}
+For the ordinary rate, stop increasing $r$ as soon as
+$0.075\beta^{c+r}(1-\beta^{-2})$ exceeds the largest cap. For the exceptions
+also include all $c+r\le9$. Keep $|Z|\le H=28$. For each fixed $r,U,h$ at
+most one $Z$ fits $Y$. Hence the discarded terms in $d_c$ cost at most
+\[
+ \frac{\beta^{-H-2}}{1-\beta^{-1}}
+ \sum_{\text{retained }r}\beta^{-2r}\sum_U M(U).
+\]
+Here one may omit individual $U$ whose terms are identically zero. For every
+retained $Z$ with $UZ$ square-free, add its term at $Z$ and subtract the same
+number at $\operatorname{last}(U)Z$. Summing over suffixes of $Y$ implements
+test 3. At depth $H$ omit the subtraction, giving an upper bound valid for
+every longer $Y$. The suffix tree contains $86\,410$ words, including $\ee$.
+
+\subsection*{Looking beyond the window}
+Suppress $c$. For $a\ge p$ the table $d(a,Y)$ no longer depends on $a$.
+For $c\le a\le p$ construct $R$ with
+\begin{align*}
+ R(a,Y)&\ge d(a,Y)+\beta^{-1-|Y|}
+        R\bigl(\min(p,a+1+|Y|),\ee\bigr),\\
+ R(a,Y)&\ge R(a,zY)\qquad\text{for each legal prepend }z .
+\end{align*}
+At $a=p$ start with $R(p,\ee)$ at least the maximum of
+$d(p,Y)/(1-\beta^{-1-|Y|})$. Compute the other entries in descending order
+of $a$, taking the maximum over legal completions of the observed suffix.
+Beyond depth $H$, the retained sum is constant and the discount only improves.
+
+\newpage
+\parttitle{6}{What a state has to remember}
+
+Each completed block of the backwards scan contributes $\beta^{-a}d(a,Y)$.
+If the scan reaches the beginning of the word before filling its $p$ positions,
+use this value for the final block too. In a full window use $\beta^{-a}R(a,Y)$
+for the last block, where $Y$ is the portion visible so far. The inequalities
+in Section 5.1 prove by induction on the unseen prefix that this covers the
+entire remaining cost, including any earlier outsiders. The first outsider
+is at offset $c$ in the window ending at $t$. The $2\,580$ pairs of stored
+prices include the factor $\beta^{-a}$ and are rounded up to millionths.
+
+\subsection*{Pure and mixed vertices}
+A vertex is \emph{pure} when it has used at most three symbols in total or
+$|S(u)|\ge p$. Set $H_j(u)=F(S(u),j)$ there. Otherwise it is \emph{mixed}.
+Use the following state for mixed vertices.
+
+\entry{1}{Store $n_*=\min(p,|u|)$ and the newest $n_*$ letters, latest first.
+Use ranks $0,1,2$ in order of recency among distinct letters. Every outsider
+gets the code $3$. Pad to length $p$ with distinct absent symbols.}
+\entry{2}{For each $1\le i\le p$ store the length $r_i$ of the longest suffix
+matching its translate $i$ places earlier. A valid parent has $r_i<i$.}
+
+For a proposed next letter let its \emph{mask} be its set of positions in the window,
+numbered $0$ to $n_*-1$. Its new overlap at $i$ is $r_i+1$ if the mask contains
+$i-1$, zero otherwise. If the result reaches $i$, reject. The recency order
+moves the chosen letter to the front, preserving the relative order of the rest
+and replacing any fourth rank by code $3$.
+
+The new ternary suffix grows by one on an old move, or resets to length three
+or four on a fresh move. It has length at most $p$, so the overlap check
+already enforces the second filter. At length $p$ return to the pure rule.
+The reset shapes $\word{012}$ and $\word{0102}$ read in reverse recency ranks
+as $\word{012}$ and $\word{0121}$. Thus on the new palette ranks $(0,1,2)$
+translate to $(2,1,0)$ or $(2,0,1)$, respectively. The ranks in the new window
+supply the entire backwards scan for the first fee. The previous suffix length
+and $n_*$ suffice for the second fee.
+
+\subsection*{Why masks can be enumerated}
+Old letters have known masks. A fresh mask lies among the outsiders and can
+be empty. Join positions known equal from ranks $0,1,2$ or recorded overlaps.
+A true mask is a union of the resulting classes. We need only a superset of
+the possible masks.
+
+\newpage
+\parttitle{6.1}{From masks to a local inequality}
+Exclude a candidate fresh mask in the following three cases.
+
+\entry{1}{It contains two adjacent positions, which would already form a square.}
+\entry{2}{It covers both positions $r_i$ and $i+r_i$ when both are in the
+window, contradicting the first mismatch after the recorded overlap.}
+\entry{3}{In two consecutive equally long blocks inside the window, every
+aligned pair is already joined or has both positions in the mask. This would
+again force a square in the parent.}
+
+These exclusions never remove a true mask. Padding adds no possible
+occurrences, and no forced match in a real state uses a padded position.
+The computation starts from the pure-to-mixed transitions below and closes
+the states under these rules. In particular it does not assume every state
+it examines comes from an actual word.
+
+\subsection*{Two actions at a mixed vertex}
+The last letter would be rejected. Every three-element list contains at least
+two other letters, and their masks are disjoint. Assign zero to a rejected move,
+retaining its mask. Otherwise give it the corresponding summand in (3).
+The minimum sum over all pairs with disjoint masks is a lower bound on the
+right side of (3). Allowing the empty mask to pair with itself is necessary:
+both actual letters might be absent from the window. All contributions are
+nonnegative. This test uses no information about the lists at the two children.
+
+\subsection*{Returning to the exact count}
+At a pure vertex with three letters on its palette, an old move has its exact
+ternary contribution $F(S(u)z,j-1)$. If $|S(u)|\ge p$, a new square of
+period at most $p$ on an old move has its last half entirely on the palette.
+The first half uses the same letters, so the whole square is seen by the
+ternary suffix. A pure vertex containing only three letters is immediate.
+
+For a fresh move from a pure vertex, the preceding $p-1$ letters, or the history when
+shorter, are ternary. The new letter has empty mask there. No overlap of
+period at most $p$ can survive, since the full previous $p$ letters, if present,
+are also on the palette. Call the retained preceding word $s$. Checking
+\begin{equation}
+  \pos{H_{j-1}(uz)-f(uz)W_{j-1}}\ \ge\ \max_{x\text{ old}} F(sx,j-1)
+                                                               \tag{7}
+\end{equation}
+for each fresh reset suffices. Each omitted old letter can be paired with a
+different fresh letter, and suffix inclusion bounds the omitted contribution.
+The check uses all 159 possible $s$ of lengths $3$ to $12$ with three letters.
+Even when $|s|=12$ we charge the second fee as for a longer pure history.
+
+\newpage
+\parttitle{7}{One vector for every large horizon}
+
+Before three distinct letters occur, only $\ee,\word{0},\word{01},\word{010}$
+are possible, up to renaming. At the root every child is equivalent. After
+$\word{0}$ a new letter does at least as well as a repeat. After $\word{01}$
+use $F(\word{012},j)\ge F(\word{010},j)$, checked directly for $j<50$ and by
+$0.999008>0.628653$ in (2) thereafter. After $\word{010}$ only a new
+letter can survive. These observations settle (3) for the remaining pure cases.
+
+\subsection*{The integer units}
+Let $K=10^8$. For $0\le j<50$ let $L_j$ be the largest power of two no greater
+than $K/W_j$. Each mixed value is represented by an integer $v_j$ through
+$H_j=v_j/L_j$, initially $v_0=L_0$. For $j\ge50$ use a \emph{single} vector $v$
+through $H_j=vW_j/K$. Cap the entries at $F(S,j)L_j$ for short horizons and
+$Ku_S$ thereafter. Both are integers. This proves the caps assumed in
+Sections 4 and 5, including the exact short caps for exceptional horizons.
+
+When computing contributions at child horizon $j$, use the exact pure
+counts in short steps. For long steps use $K\ell_S$ for a pure child in a
+pair and $Ku_{sx}$ for a legal old alternative in (7), zero for an illegal one.
+Pure potentials remain the exact counts. Multiply fees in millionths by
+$\lceil W_jL_j\rceil/10^6$ in short steps and by $K/10^6$ in long steps,
+rounding up. The two fee components may be rounded separately or together.
+Take positive parts after subtraction.
+
+\subsection*{The transition to a permanent lower bound}
+Let $b$ be the minimum pair sum at a mixed state in these child units. Round
+down $b$ times the factor below and clip to the parent cap:
+\[
+\begin{array}{ll}
+ L_{j+1}/L_j & j+1<50,\\[2pt]
+ K/\lceil W_{50}L_{49}\rceil & j+1=50,\\[2pt]
+ 1/A & j\ge50 .
+\end{array}
+\]
+The last line uses $W_{j+1}\le A W_j$. Start the stationary vector at the
+transition from 49 to 50. Sweep repeatedly, replacing each entry by the
+minimum of its current value and the new bound. An unchanged sweep verifies
+all inequalities against the \emph{same} vector, even with in-place updates.
+Decreases preserve the bound at the transition. Check (7) at each short
+horizon and on the final vector.
+
+The unchanged sweep and the checks of (7) are reported in Section 10.
+Together with (1) and (2) they prove (3) at every horizon. The two payments
+therefore prove the theorem, subject to the reference estimates and the
+finite computations that follow.
+
+\newpage
+\parttitle{8}{A common scale for ternary counts}
+
+Here we specialize Rosenfeld's overlap construction and long-square deletion argument [2, Sections 4--5] to a fixed alphabet. Set $b=36$. Keep the last $b$ letters, or all
+available letters if fewer, newest first and renamed in order of first appearance.
+For $1\le i\le b$ also keep the matching lengths $r_i$ of Section 6. Reaching
+$r_i=i$ rejects a transition. Let $Q$ be the matrix counting remaining
+transitions, retaining multiplicities. Thus the empty state has three moves
+to the unique one-letter state.
+
+Let $U_n$ be the row of counts of genuinely square-free words of length $n$
+by state. Write $e_0=U_0$ and $E_n=U_{n-1}Q-U_n$ for $n\ge1$. The key
+componentwise estimate is
+\begin{equation}
+ 0\le E_n\le\sum_{\substack{q>b\\2q\le n}} U_{n-q}.       \tag{8}
+\end{equation}
+A word counted by $E_n$ ends in $XX$ for some $q=|X|>b$. Its parent
+is square-free. For each $i\le b$ the match length at the end of either copy
+of $X$ satisfies $i+r_i<q$. Otherwise $X$ has period $i$. Its equal prefix
+and suffix of length $q-i$ then form a square across the centre of $XX$,
+ending before the last letter. Thus the last copy of $X$ determines every
+stored letter, match and preceding mismatch. Deleting this copy preserves
+the state. Given $q$, the shorter word recovers the longer one uniquely,
+which proves (8).
+
+\subsection*{An almost invariant weight}
+With $\mathbf1$ the all-ones column put
+\[
+ f=Q^{120}\mathbf1,\quad Z_j=Q^jf,\quad R_*=40\,956\,113\,984\,280,
+ \qquad W_j=\frac{U_j f}{6R_*}.
+\]
+The checker verifies $\alpha f\le Qf\le A f$ with $\alpha=1.301769$.
+We have $W_0>0$ and $\alpha-\beta^{1-b}/(\beta-1)\ge\beta$. Assuming
+the lower growth bound up to $n-1$, (8) gives
+\[
+  A W_{n-1}\ge W_n\ge
+  \alpha W_{n-1}-\sum_{\substack{q>b\\2q\le n}}W_{n-q}
+  \ge\left(\alpha-\sum_{q>b}\beta^{1-q}\right)W_{n-1}.
+\]
+This proves (1) by induction. The finite row $U_n=e_0 Q^n$ is exact for
+$n\le73$, because the first omitted square needs at least $74$ letters.
+
+\subsection*{Reversal}
+Normalize $s$ by first appearance from left to right. For $3\le l=|s|\le13$, let $I_s$
+indicate states whose stored string starts with $s$. Reversing the entire word
+and permuting the alphabet gives
+\[
+                   U_{k+l}I_s=6F(s,k).
+\]
+There are six images because $s$ uses at least two letters. This is why $s$
+is read as written even though the states store newest letters first.
+
+\newpage
+\parttitle{9}{Keeping cancellation in the error bound}
+
+Fix $s$. The short counts through $k=50$ are exact since $k+l\le63$.
+If $F(s,50)=0$, every longer count is zero as well. Otherwise put
+\[
+ d=\left\lfloor\frac{e_0 Z_{50}}{6F(s,50)}\right\rfloor,\qquad
+ C_j=Q^{j+l}I_s,\qquad
+ g_j=dC_j-\mathbf1_{\{j\ge0\}} Z_j,\qquad j\ge-l .
+\]
+Omit the second term for $j<0$. The integer $d$ is positive, and $R_*$ is
+its value at $\word{012}$. The choice centres the comparison near zero.
+For $k\ge50$ set $M=84$, $T=100$ and $m=\min(M,k)$. Expanding both
+rows to the common time $k-m$ gives the exact identity
+\begin{equation}
+ 6dF(s,k)-U_k f=U_{k-m}g_m-\sum_{j=-l}^{m-1}E_{k-j}g_j . \tag{9}
+\end{equation}
+
+\subsection*{Bounding the first term}
+Find $L\le1\le H$ such that $L Z_M\le dC_M\le H Z_M$ in all coordinates.
+Also require these inequalities in the empty coordinate at every index
+$50\le m<M$. These finite comparisons suffice since $m<M$ implies
+$U_{k-m}=e_0$. With $D=A/\beta$, (1) yields
+\[
+ -(1-L)D^M\le\frac{U_{k-m}g_m}{U_k f}\le(H-1)D^M .
+\]
+Indeed $Z_m\le A^m f$ and $U_{k-m}f\le\beta^{-m}U_kf$.
+
+\subsection*{Keeping the signs together}
+Taking absolute values before forming $g_j$ would discard the cancellation
+between two large continuation counts. Instead propagate the positive and
+negative parts of their \emph{difference}. For $t\ge0$ set
+\begin{equation}
+ D_t^\pm=\sum_{j=-l}^{\min(t,M-1)} Q^{t-j}\pos{\pm g_j}. \tag{10}
+\end{equation}
+The negative indices contribute $ld C_0$ to $D_0^+$ and zero to $D_0^-$.
+For later times multiply by $Q$ and add the new term when $t<M$.
+The checker needs to store only the plus column, since for $a=\min(t+1,M)$
+\[
+                 D_t^-=D_t^+ + aZ_t-(a+l)dC_t .
+\]
+This follows by subtracting the two sums in (10) term by term.
+Choose $P,N\ge0$ bounding $D_T^+\le P Z_T$ and $D_T^-\le N Z_T$ in
+every coordinate, and bounding the empty coordinates in the same way for
+$b+1-l\le t<T$.
+
+\newpage
+\parttitle{9.1}{Summing over the missed periods}
+
+Fix a period $q>b$ in (8). It can contribute in (9) only at indices with
+$k-j\ge2q$. If any exist, then $k-q\ge q-l\ge b+1-l$.
+Put $t=\min(T,k-q)$. Every contributing $j$ satisfies $j\le t$ since
+$j<M\le T$ and $j\le k-2q$. Iterating $U_{a+1}\le U_a Q$ gives
+\[
+ U_{k-q-j}\ \le\ U_{k-q-t} Q^{t-j}.
+\]
+As all entries on the right are nonnegative, we may enlarge the set of
+indices to the full range in (10). The contribution of this period to the
+positive part of the error sum is therefore at most $U_{k-q-t}D_t^+$.
+When $t<T$, the row is $e_0$, so our empty-coordinate bounds suffice.
+Using (1) again,
+\[
+ \frac{U_{k-q-t}D_t^+}{U_k f}
+ \ \le\ P\,\frac{U_{k-q-t}Z_t}{U_k f}
+ \ \le\ P D^T\beta^{-q}.
+\]
+The corresponding negative part is bounded with $N$ in place of $P$.
+Write $J=D^T\beta^{-b}/(\beta-1)$. Summing over all $q>b$, recalling the
+minus sign in (9), and multiplying by $R_*/d$ proves
+\begin{equation}
+ \frac{R_*}{d}\bigl(1-(1-L)D^M-PJ\bigr)
+ \ \le\ \frac{F(s,k)}{W_k}\ \le\
+ \frac{R_*}{d}\bigl(1+(H-1)D^M+NJ\bigr).                \tag{11}
+\end{equation}
+The lower bound may be raised to zero. Round $L,H,P,N$ outwards on a
+grid of $10^{-8}$, then evaluate (11) with exact fractions and round the
+endpoints outwards to millionths. This is (2).
+
+\subsection*{Why the quotient preserves every comparison}
+The automaton has $463\,046$ states. Start by grouping states according to
+the first $13$ stored symbols, or the complete stored string if shorter.
+Refine a group by the multiset of child groups, repeating until stable.
+The empty state is a singleton with its extra multiplicity handled separately.
+A missing transition contributes zero.
+
+In the resulting $352\,241$ groups all members have the same number of
+transitions to each other group. Hence $Q$ preserves vectors constant on
+groups, as does taking the positive part. Every $I_s$ and $\mathbf1$ is such
+a vector. Consequently every operation in Sections 8 and 9 agrees with the
+calculation on the full graph. This argument does not require that the
+quotient remember square-freeness for arbitrary future lengths.
+
+\newpage
+\parttitle{10}{Verification and reproducibility}
+\label{sec:replay}
+The companion source contains a single entry point. Run
+\texttt{python3 verify.py} from its root, with Python 3.10 or later and a
+C++20 compiler supporting unsigned 128-bit integers. The script works in a
+temporary directory, rebuilds both tables, compares them byte for byte with
+the supplied data, and checks the finite and stationary inequalities.
+All decisions in the proof use integer or rational comparisons.
+
+\vspace{7pt}
+\hairline
+\vspace{6pt}
+{\sffamily\small
+\begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}rl@{}}
+\textbf{Calculation}&\textbf{Size}&\textbf{Check}\\[4pt]
+Ternary histories & $217$ & $10\,850$ short counts and $434$ endpoints\\
+First fees & $2\,580$ pairs & Both reset shapes, depth $28$\\
+Mixed states & $1\,627\,781$ & $24\,245\,574$ actions\\
+Fresh resets & $159$ & All short steps and the stationary vector\\
+Final sweep & $117$ & Maximum entry decrease $0$
+\end{tabular*}}
+\vspace{7pt}
+\hairline
+\vspace{7pt}
+
+Numbering sweeps from zero, the first unchanged sweep has minimum margin
+$4\,362\,263$ in units of $10^{-8}$ in the stationary checks of (7). The graph
+includes $57$ further pure states and a zero sink. An independent implementation
+using synchronous updates found an unchanged vector and checked
+$130\,905\,636$ admissible pairs at each of the two boundaries, from horizon
+$49$ to $50$ and from the stationary vector to itself. The number of sweeps
+is immaterial: only the inequalities on the final vector and its initial upper
+bound are used. This completes the proof. \sq
+
+\subsection*{Arithmetic range}
+On the ternary side, every continuation allowed at a state is itself allowed
+from the empty state. The empty coordinate of $Q^i\mathbf1$ is checked below
+$2^{100}$ through $i=221$, and below $2^{50}$ through $i=113$.
+For $0\le t\le100$, $t+l\le113$, so $dC_t<2^{114}$ since $d<2^{64}$. Each propagated positive
+part is bounded by $d C_t$, so $D_t^+\le(l+M)dC_t<2^{121}$. The checker
+verifies room before scaling by $10^8$ or narrowing a quotient. All required
+sums and growth tests fit in unsigned 128-bit integers.
+
+On the mixed side every individual action contributes less than $3\cdot10^8$,
+so pair sums fit in signed 32-bit integers. The first fee is checked below
+$10^6$ in millionths, and the second is at most $75\,000$. Step numerators,
+denominators and rounded weight multipliers are at most $2\cdot10^8$.
+Products are evaluated in 64 bits. Equality of states is tested on the full
+keys. Hash collisions have no effect on the verification.
+
+\newpage
+\parttitle{11}{Notes on the proof and sources}
+\subsection*{What the finite checks establish}
+The executable reconstructs the reference histories, the truncated sums over
+earlier outsiders, and a vector satisfying (3). The truncations have different
+roles. Periods above $36$ enter the reference calculation through (8).
+The first-payment scan at depth $28$ includes an explicit geometric remainder.
+The mixed calculation keeps just $13$ letters since the two payments cover
+all longer errors. No assertion about stabilization is inferred from small
+changes in the vector.
+
+A shorter way to check the argument by hand is to start with (3). Sections
+2--5 reduce the global claim to local comparisons. Sections 6 and 7 explain
+why every actual action occurs among the cases checked, and why one vector
+covers all large horizons. Sections 8 and 9 supply exactly the two reference
+estimates used in that reduction.
+
+\subsection*{Relation to earlier work}
+Rosenfeld's weighted counting method and its use of states that retain short
+overlaps are central to this proof. The exact extremal question imposes an
+additional constraint. On the unchanged alphabet there is no slack at all:
+we must recover its exact continuation count. Using that count as the pure
+potential, and assigning missed squares to two changes of palette, leaves
+the fixed alphabet at equality. The disjointness argument for the echo and
+the use of signed differences for the reference bounds make the remaining
+finite comparisons possible.
+
+\vspace{9pt}
+\hairline
+\vspace{8pt}
+\orient{REFERENCES}
+\entry{1}{Matthieu Rosenfeld.
+\href{https://arxiv.org/abs/2104.09965}{\emph{Avoiding squares over words with lists of size three amongst four symbols}}.
+arXiv:2104.09965 (2021). See the \href{\early}{discussion on page 10}
+of both counting questions.}
+\entry{2}{Matthieu Rosenfeld.
+\href{https://arxiv.org/abs/2611.26768}{\emph{Avoiding squares over words with lists of size three}}.
+arXiv:2611.26768 (2026). See Theorems 1.1 and 1.2, the bounded-period
+construction, and the counting question in \href{\question}{Section 8}.}
+\entry{3}{Left to Solve.
+\href{\lts}{\emph{Do identical three-letter lists minimize the number of square-free words?}}
+The formal problem concerns lists fixed before the word is read.}
+
+\vfill
+\hairline
+\vspace{8pt}
+{\small\sffamily\color{muted}
+\bd{Provenance.} Michał Basiura selected and directed this research project.
+OpenAI Codex and Claude Fable agents developed and reviewed the mathematical
+argument. Codex agents wrote the programs, formalized both theorems in Lean
+and prepared this manuscript. The checker reports only the three standard
+axioms. No human mathematical review is claimed.}
+\label{lastpage}
+\end{document}
