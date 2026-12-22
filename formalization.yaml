@@ -10,8 +10,10 @@ project:
     all letters chosen before it. This proves the counting comparison suggested
     by Matthieu Rosenfeld. The proof compares the adaptive count with ternary
     continuations through a potential on a finite automaton of recent
-    histories, and the Lean kernel checks the finite certificate: 1,627,781
-    states and 24,245,574 actions.
+    histories. The Lean kernel checks the finite certificate, which covers
+    2,076,168 rows including auxiliary histories. (The figures 1,627,781
+    states and 24,245,574 actions describe the mixed graph of the separate
+    computational checker, not the Lean certificate.)
   authors: ["Sinity"]
   responsible_maintainers: ["Sinity"]
   license: "Apache-2.0"
@@ -37,6 +39,10 @@ sources:
     relationship: background
     id: "https://arxiv.org/abs/2104.09965v2"
     note: "Page 10 suggests the comparison with the ternary count."
+related_formalizations:
+  - id: "https://github.com/lefttosolve2/open-math-agents/blob/a1b7838a4c0d924b38d9067664d5449f1b6970ab/statements/square-free-words-from-three-letter-lists.lean"
+    relationship: builds-on
+    note: "The Left to Solve catalogue statement. This project reuses its definitions (SquareFree, listCount, ternaryCount) and the statement of OMA.solution verbatim and supplies the proof."
 status:
   scope: >-
     The fixed-list theorem for every length n ≥ 1 and every type of letters,
@@ -53,8 +59,9 @@ automation:
       tool_setup: >-
         Coordinated agents developed the argument, computed the certificate
         with two independent exact checkers, and wrote the Lean proof. Lean
-        and Mathlib checked it; Comparator, con-ron and NanoDa check the
-        submitted snapshot.
+        and Mathlib checked it. For the submitted snapshot, Comparator with
+        Lean's kernel and con-ron accepted the proof; the advisory NanoDa
+        replay reached its time limit before giving a verdict.
       prompting_notes: "Solve the Left to Solve problem square-free-words-from-three-letter-lists with a complete Lean proof."
   spend_usd: "Subscription usage, cost not separately measured."
   notes: >-
