@@ -14,8 +14,12 @@ roots = ["Challenge"]
 
 [[lean_lib]]
 name = "SquareFree"
-roots = ["SquareFree"]
+roots = ["SquareFree", "CheckChain", "Cycles"]
 
 [[lean_lib]]
 name = "Solution"
 roots = ["Solution"]
+
+[[lean_lib]]
+name = "Check"
+roots = ["Check"]

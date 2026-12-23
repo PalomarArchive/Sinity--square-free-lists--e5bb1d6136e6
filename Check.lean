@@ -1,6 +1,8 @@
 module
 
 public import SquareFree
+public import CheckChain
+public import Cycles
 
 @[expose] public section
 
@@ -37,3 +39,7 @@ end Catalogue
 #print axioms Catalogue.main
 #print axioms OMA.solution
 #print axioms SquareFreeLists.adaptive
+#print axioms SquareFreeRigidity.unconditional
+#print axioms SquareFreeCycles.adaptive_count
+#print axioms SquareFreeCycles.count
+#print axioms SquareFreeCycles.exists_colouring

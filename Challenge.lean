@@ -4,6 +4,7 @@ public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Data.Finset.Card
 public import Mathlib.Data.Fintype.Basic
 public import Mathlib.Data.Finset.Lattice.Fold
+public import Mathlib.Data.ZMod.Basic
 
 @[expose] public section
 
@@ -22,6 +23,14 @@ Left to Solve statement `square-free-words-from-three-letter-lists`.
 `SquareFreeLists.adaptive`: the same bound holds when each list of three letters
 may depend on all letters chosen before it. `countFrom choices [] n` counts the
 square-free words of length `n` that the rule `choices` permits.
+
+`SquareFreeRigidity.unconditional`: for lists chosen in advance, only constant
+lists attain the minimum.
+
+`SquareFreeCycles`: colourings of a cycle with `n` vertices from lists of at least
+four colours in which no path repeats its first half as its second half. There
+are at least `4 * ternaryCount (n - 1)` of them, also when the lists are revealed
+one at a time, and at least one exists for every `n ≥ 1`.
 -/
 
 namespace OMA.S_square_free_words_from_three_letter_lists
@@ -96,3 +105,40 @@ theorem SquareFreeLists.adaptive {α : Type} (n : ℕ) (choices : List α → Fi
     (h : ∀ u : List α, u.length < n → (choices u).card = 3) :
     ternaryCount n ≤ SquareFreeLists.Adaptive.countFrom choices [] n := by
   sorry
+
+/-- If fixed three-letter lists leave exactly as many square-free words as one
+ternary alphabet does, then all the lists are equal. -/
+theorem SquareFreeRigidity.unconditional (n : ℕ) (hn : 1 ≤ n) (α : Type)
+    (L : Fin n → Finset α) (hL : ∀ i, (L i).card = 3)
+    (heq : listCount L = ternaryCount n) : ∀ i : Fin n, L i = L ⟨0, hn⟩ := by
+  sorry
+
+namespace SquareFreeCycles
+open Finset
+open scoped Classical
+
+/-- A colouring of the cycle on `ZMod n` is nonrepetitive if on every arc of `2 * len ≤ n` vertices
+the colours of the two halves differ somewhere. -/
+def Nonrepetitive {α : Type} {n : ℕ} (c : ZMod n → α) : Prop :=
+  ∀ (start : ZMod n) (len : ℕ), 0 < len → 2 * len ≤ n →
+    ∃ j < len, c (start + j) ≠ c (start + len + j)
+
+/-- The list of vertex `i` may depend on the colours of the vertices `0, ..., i - 1`. There are
+still at least `4 * ternaryCount (n - 1)` nonrepetitive colourings that follow the lists. -/
+theorem adaptive_count {n : ℕ} [NeZero n] {α : Type} (choices : List α → Finset α)
+    (h : ∀ u : List α, u.length < n → 4 ≤ #(choices u)) :
+    ∃ C : Finset (ZMod n → α), 4 * ternaryCount (n - 1) ≤ #C ∧ ∀ c ∈ C, Nonrepetitive c ∧
+      ∀ i < n, c i ∈ choices ((List.range i).map fun j : ℕ => c j) := by
+  sorry
+
+/-- Lists of four colours allow at least `4 * ternaryCount (n - 1)` nonrepetitive colourings. -/
+theorem count {n : ℕ} [NeZero n] {α : Type} (L : ZMod n → Finset α) (hL : ∀ v, 4 ≤ #(L v)) :
+    4 * ternaryCount (n - 1) ≤ #{c ∈ Fintype.piFinset L | Nonrepetitive c} := by
+  sorry
+
+/-- Every cycle has a nonrepetitive colouring from any lists of four colours. -/
+theorem exists_colouring {n : ℕ} [NeZero n] {α : Type} (L : ZMod n → Finset α)
+    (hL : ∀ v, 4 ≤ #(L v)) : ∃ c : ZMod n → α, (∀ v, c v ∈ L v) ∧ Nonrepetitive c := by
+  sorry
+
+end SquareFreeCycles

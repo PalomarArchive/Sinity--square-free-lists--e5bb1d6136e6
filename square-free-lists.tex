@@ -1,138 +1,220 @@
-% Self-contained. Compile twice with pdfLaTeX using newpx and sourcesanspro.
 \documentclass[11pt,a4paper]{article}
+\makeatletter
+% Shared style of the Sinity mathematics papers, included here so that this file needs no other.
+% Plain pdfLaTeX, two runs. Fonts: newpx (Pagella), Source Sans Pro, both in TeX Live.
+% --- reproducible PDF
 \ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
 \ifdefined\pdftrailerid\pdftrailerid{}\fi
 \ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+% --- page and fonts
 \usepackage[T1]{fontenc}
 \usepackage[top=25.5mm,bottom=25mm,left=30mm,right=27mm,headheight=24pt,headsep=20pt,footskip=32pt]{geometry}
-\usepackage{amsmath}
+\usepackage{amsmath,amssymb}
 \usepackage{newpxtext,newpxmath}
-\usepackage[scale=0.94]{sourcesanspro}
+\newcommand*{\SourceSansPro@scale}{0.94}% select T1 directly, no LY1 encoding needed
+\renewcommand*{\sfdefault}{SourceSansPro-TLF}
 \usepackage{microtype}
-\usepackage{tikz,fancyhdr,needspace}
+\usepackage{tikz,fancyhdr,needspace,booktabs,array}
+\usetikzlibrary{arrows.meta,decorations.pathreplacing}
 \usepackage[unicode,hidelinks]{hyperref}
-
+\hypersetup{colorlinks=true,urlcolor=jade,linkcolor=jade,citecolor=jade,
+  hypertexnames=false,pdfauthor={Sinity},pdfdisplaydoctitle=true}
+\urlstyle{same}
+\DeclareUnicodeCharacter{2115}{\ensuremath{\mathbb{N}}}
+\DeclareUnicodeCharacter{2208}{\ensuremath{\in}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\le}}
+\DeclareUnicodeCharacter{2200}{\ensuremath{\forall}}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\to}}
+\DeclareUnicodeCharacter{27E8}{\ensuremath{\langle}}
+\DeclareUnicodeCharacter{27E9}{\ensuremath{\rangle}}
+\DeclareUnicodeCharacter{03B1}{\ensuremath{\alpha}}
+% --- colours. jade: links, labels, marked objects. clay: second kind, or "not in Lean".
 \definecolor{ink}{HTML}{152B38}
 \definecolor{bodyink}{HTML}{17232B}
 \definecolor{jade}{HTML}{006F68}
+\definecolor{clay}{HTML}{994925}
+\definecolor{plum}{HTML}{6A4C93}
 \definecolor{muted}{HTML}{4B626B}
 \definecolor{thinrule}{HTML}{B9CDCC}
-\hypersetup{colorlinks=true,urlcolor=jade,linkcolor=jade,citecolor=jade,
-  pdfauthor={Michał Basiura},pdftitle={Square-free words from adaptive lists},
-  pdfsubject={An exact comparison for three-letter lists},
-  pdfkeywords={combinatorics on words, online nonrepetitive colouring, Thue, formal languages}}
-\urlstyle{same}
-\newcommand{\question}{https://arxiv.org/pdf/2611.26768\#page=13}
-\newcommand{\early}{https://arxiv.org/pdf/2104.09965v2\#page=10}
-\newcommand{\orcidurl}{https://orcid.org/0009-0005-4767-9414}
-\newcommand{\lts}{https://lefttosolve.com/p/square-free-words-from-three-letter-lists}
-\newcommand{\word}[1]{\textnormal{\texttt{#1}}}
-\newcommand{\pos}[1]{\left[#1\right]_{+}}
-\newcommand{\ee}{\varepsilon}
-\newcommand{\sq}{\hfill\textcolor{jade}{$\blacksquare$}}
-\newcommand{\bd}[1]{\textbf{\color{ink}#1}}
-\definecolor{clay}{HTML}{AC4D29}
-\definecolor{wash}{HTML}{EAF3F0}
-\definecolor{warm}{HTML}{F9EDE7}
-\setlength{\jot}{4pt}
+\definecolor{sea}{HTML}{D9EFEB}
+\definecolor{paper}{HTML}{F0F5F5}
+\definecolor{warm}{HTML}{F9E5D8}
+\definecolor{amber}{HTML}{FFF4DC}
+\colorlet{lacquer}{clay}\colorlet{wash}{paper}
+% --- paragraphs and displays
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{4.2pt plus 1pt minus 1pt}
-\setlength{\emergencystretch}{1.5em}
-\setlength{\abovedisplayskip}{7pt plus 1.5pt minus 1.5pt}
-\setlength{\belowdisplayskip}{7pt plus 1.5pt minus 1.5pt}
+\setlength{\emergencystretch}{3em}
+\setlength{\jot}{4pt}
 \renewcommand{\baselinestretch}{1.04}
-\clubpenalty=10000
-\widowpenalty=10000
-\displaywidowpenalty=10000
-\brokenpenalty=7500
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{7pt plus 1.5pt minus 1.5pt}%
+  \setlength{\belowdisplayskip}{7pt plus 1.5pt minus 1.5pt}%
+  \setlength{\abovedisplayshortskip}{4pt plus 1pt minus 1pt}%
+  \setlength{\belowdisplayshortskip}{7pt plus 1.5pt minus 1.5pt}%
+  \color{bodyink}}
+\clubpenalty=10000 \@clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000 \brokenpenalty=7500
 \raggedbottom
+% --- small building blocks
 \newcommand{\smallcapline}[1]{{\sffamily\bfseries\fontsize{8.4}{10}\selectfont\textls[120]{#1}}}
+\newcommand{\orient}[1]{\textcolor{jade}{\smallcapline{#1}}}
 \newcommand{\hairline}{\par\nointerlineskip{\color{thinrule}\hrule height .45pt}\nointerlineskip}
 \newcommand{\masthead}[1]{{\color{muted}\sffamily\fontsize{9.2}{11}\selectfont #1}}
-\pagestyle{fancy}
-\fancyhf{}
-\fancyhead[L]{\color{jade}\smallcapline{M. BASIURA}}
-\fancyhead[R]{\masthead{Square-free words from adaptive lists}}
-\fancyfoot[L]{\masthead{\href{\question}{Rosenfeld, §8}\hspace{1.2em}\textcolor{thinrule}{/}\hspace{1.2em}21 December 2026}}
+\newcommand{\slashsep}{\hspace{1.2em}\textcolor{thinrule}{/}\hspace{1.2em}}
+\newcommand{\bd}[1]{\textbf{\color{ink}#1}}
+\newcommand{\lead}[1]{\par\noindent\bd{#1}\enspace}
+\newcommand{\word}[1]{\textnormal{\texttt{#1}}}
+\newcommand{\lean}[1]{\leavevmode{\ttfamily\small\detokenize{#1}}}% Lean names, _ allowed
+% material at the end of the last line, or on a line of its own if it does not fit
+\newcommand{\flushend}[1]{\unskip\nobreak\hfil\penalty50\hskip1em\hbox{}\nobreak\hfil\hbox{#1}%
+  {\parfillskip=0pt\finalhyphendemerits=0\par}}
+\newcommand{\pmark}{\flushend{\textcolor{jade}{$\blacksquare$}}}
+\let\sq\pmark
+% --- opening block. \papertitle[size]{title, \\ allowed}{credit line}
+\newcommand{\@field}{}\newcommand{\field}[1]{\renewcommand{\@field}{#1}}
+\newcommand{\@short}{}\newcommand{\shorttitle}[1]{\renewcommand{\@short}{#1}}
+\newcommand{\@version}{}\newcommand{\version}[1]{\renewcommand{\@version}{#1}}
+\newcommand{\@pdate}{}\newcommand{\paperdate}[1]{\renewcommand{\@pdate}{#1}}
+\newcommand{\@flinks}{}\newcommand{\footlinks}[1]{\renewcommand{\@flinks}{#1}}
+\newcommand{\papertitle}[3][30]{\thispagestyle{opening}\pdfbookmark[0]{\@short}{title}%
+  {\fontsize{#1}{\fpeval{1.14*#1}}\selectfont\bfseries\color{ink}#2\par}\vspace{8pt}%
+  {\sffamily\color{ink}\large\bfseries Sinity\par}%
+  {\sffamily\small\color{muted}#3\par}\vspace{9pt}}
+\AtEndDocument{\label{lastpage}}
+% --- running heads
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{jade}\smallcapline{SINITY}}
+\fancyhead[R]{\masthead{\@short}}
+\fancyfoot[L]{\masthead{\ifx\@flinks\@empty\else\@flinks\slashsep\fi\@pdate}}
 \fancyfoot[R]{\masthead{\textbf{\textcolor{ink}{\thepage}}\hspace{.6em}/\hspace{.6em}\pageref*{lastpage}}}
-\renewcommand{\headrulewidth}{.4pt}
-\renewcommand{\footrulewidth}{0pt}
+\renewcommand{\headrulewidth}{.4pt}\renewcommand{\footrulewidth}{0pt}
 \renewcommand{\headrule}{\hbox to\headwidth{\color{thinrule}\leaders\hrule height .4pt\hfill}}
-\fancypagestyle{opening}{
-  \fancyhead[L]{\color{jade}\smallcapline{COMBINATORICS ON WORDS}}
-  \fancyhead[R]{\masthead{21 December 2026}}
-  \fancyfoot[L]{\masthead{\href{\question}{The original conjecture}\hspace{1.2em}\textcolor{thinrule}{/}\hspace{1.2em}\hyperref[sec:replay]{Reproducing the computation}}}
-}
-
-\makeatletter
+\fancypagestyle{opening}{%
+  \fancyhead[L]{\color{jade}\smallcapline{\@field}}%
+  \fancyhead[R]{\masthead{\ifx\@version\@empty\else\@version\slashsep\fi\@pdate}}%
+  \fancyfoot[L]{\masthead{\@flinks}}}
+% --- headings. \parttitle{number}{title} sets the label sec:number
 \renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}{-10pt plus -3pt minus -2pt}{2.6pt}%
   {\color{jade}\sffamily\bfseries\fontsize{12.6}{15.5}\selectfont}}
-\renewcommand{\tagform@}[1]{\maketag@@@{\color{jade}\sffamily\small(\ignorespaces#1\unskip\@@italiccorr)}}
-\makeatother
-\newcommand{\parttitle}[2]{%
-  \Needspace{7\baselineskip}\par\addvspace{16pt}%
-  \phantomsection\pdfbookmark[1]{#2}{sec:#1}%
+\newcommand{\parttitle}[2]{\Needspace{7\baselineskip}\par\addvspace{16pt}%
+  \phantomsection\def\@currentlabel{#1}\label{sec:#1}\pdfbookmark[1]{#1\space\space#2}{sec:#1}%
   {\color{ink}\fontsize{18}{22}\selectfont\bfseries
   \noindent\llap{\textcolor{jade}{\fontsize{15}{18}\selectfont #1}\hspace{11pt}}#2\par}%
-  \nobreak\vspace{1.5pt}\nobreak}
-\newcommand{\orient}[1]{\textcolor{jade}{\smallcapline{#1}}}
+  \nobreak\vspace{1.5pt}\@afterheading}
+\let\stitle\parttitle
+% --- statements. Headline results in a box; the others run in, with Lean names at the end
+\newcommand{\thmbox}[2]{\par\vspace{10pt}\hairline\vspace{7pt}\orient{#1}\par\nobreak{#2\par}\vspace{7pt}\hairline\vspace{7pt}}
+\newcommand{\@leansmall}[1]{{\ttfamily\detokenize{#1}}}
+\newcommand{\@endtag}{}
+\newcommand{\stmt}[2][jade]{\par\if@nobreak\vspace{2pt}\nobreak\else\Needspace{3\baselineskip}\addvspace{7pt}\fi\gdef\@endtag{}%
+  \noindent\textcolor{#1}{\smallcapline{#2}}\quad\ignorespaces}
+\newcommand{\thm}[2]{\stmt{THEOREM #1}\gdef\@endtag{\@leansmall{#2}}}
+\newcommand{\lem}[2]{\stmt{LEMMA #1}\gdef\@endtag{\@leansmall{#2}}}
+\newcommand{\cathm}[1]{\stmt[clay]{COMPUTER-ASSISTED THEOREM #1}}
+\newcommand{\wthm}[1]{\stmt[clay]{THEOREM #1}\gdef\@endtag{\textcolor{clay}{\sffamily written proof, not formalized}}}
+\newsavebox{\@tagbox}
+\newcommand{\upr}{\ifx\@endtag\@empty\par\else
+  \sbox{\@tagbox}{\footnotesize\color{muted}[\@endtag]}%
+  \ifdim\wd\@tagbox>\linewidth\par{\raggedleft\footnotesize\color{muted}[\@endtag]\par}%
+  \else\flushend{\usebox{\@tagbox}}\fi\fi\gdef\@endtag{}\addvspace{3pt}}
+\newcommand{\leanend}[1]{\flushend{\footnotesize\color{muted}[\@leansmall{#1}]}}% inside \thmbox
+\newcommand{\pf}{\par\noindent\textit{Proof.}\ \ignorespaces}
+\newcommand{\pfs}{\par\noindent\textit{Proof sketch.}\ \ignorespaces}
+\renewcommand{\tagform@}[1]{\maketag@@@{\color{jade}\sffamily\small(\ignorespaces#1\unskip\@@italiccorr)}}
+% --- captions, notes, lists
+\newcommand{\figcaption}[2]{\par\vspace{2pt}{\small\bd{Figure #1.}\enspace #2\par}\vspace{5pt}}
+% \fig{number}{picture}{caption}: picture and caption never part. Prefer it to \figcaption.
+\newcommand{\fig}[3]{\par\addvspace{9pt}\noindent\begin{minipage}{\linewidth}{\centering #2\par}\vspace{7pt}%
+  {\small\bd{Figure #1.}\enspace #3\par}\end{minipage}\par\addvspace{9pt}}
+\newcommand{\tabcap}[2]{\par\nobreak\vspace{2pt}{\small\bd{Table #1.}\enspace #2\par}\vspace{5pt}}
+% what Lean checked: rows  \lean{names} & Theorem 1.1 \\   The option replaces the first heading.
+\newenvironment{leantable}[1][Lean name]{\par\addvspace{6pt}\noindent\begin{minipage}{\linewidth}\centering\small
+  \renewcommand{\arraystretch}{1.12}\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.77\linewidth}@{\hspace{4mm}}l@{}}\toprule
+  {\sffamily\bfseries #1}&{\sffamily\bfseries In this paper}\\\midrule}{\bottomrule\end{tabular}\end{minipage}\par\addvspace{8pt}}
+\newcommand{\notebox}[2]{\par\addvspace{4pt}\begingroup\setlength{\fboxsep}{6pt}\noindent
+  \colorbox{#1}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small #2}}\endgroup\par\addvspace{4pt}}
 \newcommand{\entry}[2]{\par\noindent\hangindent=1.7em\hangafter=1%
   \makebox[1.7em][l]{\textcolor{jade}{\sffamily\bfseries #1}}#2\par}
-
+% --- references. \bibentry{key}{text}; \cite{key}, \cite{a,b} (no spaces), \cite[Section 3]{key} link to it
+\newlength{\bibwidth}\setlength{\bibwidth}{1.7em}
+\newcommand{\references}{\par\addvspace{14pt}\Needspace{6\baselineskip}\hairline\vspace{7pt}%
+  \phantomsection\pdfbookmark[1]{References}{refs}\orient{REFERENCES}\par\nobreak}
+\newcommand{\bibentry}[2]{{\small\emergencystretch=3em\par\noindent\hangindent=\bibwidth\hangafter=1%
+  \hypertarget{bib:#1}{\makebox[\bibwidth][l]{\textcolor{jade}{\sffamily\bfseries #1}}}#2\par}}
+\renewcommand{\cite}[2][]{\textcolor{jade}{[\def\@sep{}\@for\@k:=#2\do{\@sep\def\@sep{,\,}%
+  \hyperlink{bib:\@k}{\@k}}%
+  \if\relax\detokenize{#1}\relax\else, #1\fi]}}
+\newcommand{\provenance}[1]{\par\addvspace{12pt}\Needspace{4\baselineskip}\hairline\vspace{7pt}{\sffamily\small\color{muted}\bd{Provenance.} #1\par}}
+% --- tiles. \pinwheel{x}{y}{cell side}{centre side}
+\newcommand{\pinwheel}[4]{%
+  \pgfmathsetmacro{\ga}{(#3-#4)/2}\pgfmathsetmacro{\gb}{\ga+#4}
+  \draw[white,line width=.9pt] (#1+\gb,#2)--++(0,\ga) (#1+#3,#2+\gb)--++(-\ga,0) (#1+\ga,#2+#3)--++(0,-\ga) (#1,#2+\ga)--++(\ga,0);
+  \fill[ink] (#1+\ga,#2+\ga) rectangle ++(#4,#4);}
+% --- words. \offer{history}{0/x,1/x,2/o}: letters offered after a word; o continues, x completes a forbidden power
+\newcommand{\offer}[2]{\begin{tikzpicture}[x=9mm,y=1mm,baseline=0]
+  \foreach \l/\k [count=\i] in {#2} {\global\let\offern\i}
+  \coordinate (r) at ({(\offern+1)/2},15);
+  \foreach \l/\k [count=\i] in {#2} {\if x\k
+      \draw[clay,line width=.7pt,densely dashed] (r)--(\i,3.2);\draw[clay,line width=.7pt,fill=white] (\i,0) circle[radius=2.5mm];
+      \node[inner sep=0pt,text=clay] at (\i,0) {\small\word{\l}};
+    \else\draw[jade,line width=.8pt] (r)--(\i,3.2);\fill[jade] (\i,0) circle[radius=2.6mm];
+      \node[inner sep=0pt,text=white] at (\i,0) {\small\word{\l}};\fi}
+  \fill[ink] (r) circle[radius=.8mm];\node[anchor=south,inner sep=5pt] at (r) {\word{#1}};
+\end{tikzpicture}}
+\makeatother
+\hypersetup{pdftitle={Square-free words from adaptive lists},pdfsubject={An exact comparison for three-letter lists, version 4},pdfkeywords={combinatorics on words, online nonrepetitive colouring, Thue, formal languages}}
+\field{COMBINATORICS ON WORDS}\version{Version 4}\paperdate{23 December 2026}
+\shorttitle{Square-free words from adaptive lists}
+\footlinks{\href{\question}{The original conjecture}\slashsep\hyperref[sec:replay]{Reproducing the computation}}
+\newcommand{\question}{https://arxiv.org/pdf/2611.26768\#page=13}
+\newcommand{\early}{https://arxiv.org/pdf/2104.09965v2\#page=10}
+\newcommand{\lts}{https://lefttosolve.com/p/square-free-words-from-three-letter-lists}
+\newcommand{\pos}[1]{\left[#1\right]_{+}}
+\newcommand{\ee}{\varepsilon}
 \begin{document}
-\color{bodyink}
-\thispagestyle{opening}
-\pdfbookmark[0]{Square-free words from adaptive lists}{title}
-\vspace*{1pt}
-{\fontsize{30.5}{34.5}\selectfont\bfseries\color{ink}
-Square-free words\\from adaptive lists\par}
-\vspace{-63pt}
-\noindent\hfill\begin{tikzpicture}[x=7.7mm,y=9.2mm,line cap=round,baseline=(base)]
-  \coordinate(base) at (0,-2.15);
-  \foreach \i in {-1,0,1}{
-    \draw[muted,line width=.75pt] (0,0)--(1.45*\i,-1);
-    \foreach \j in {-1,0,1}{
-      \ifnum\i=\j
-        \draw[clay,densely dotted,line width=.75pt] (1.45*\i,-1)--(1.45*\i+.46*\j,-2);
-        \draw[clay,line width=1pt] (1.45*\i+.46*\j-.071,-2.061)--(1.45*\i+.46*\j+.071,-1.939)
-          (1.45*\i+.46*\j-.071,-1.939)--(1.45*\i+.46*\j+.071,-2.061);
-      \else
-        \draw[jade,line width=.88pt] (1.45*\i,-1)--(1.45*\i+.46*\j,-2);
-        \fill[jade] (1.45*\i+.46*\j,-2) circle (2pt);
-      \fi}
-    \fill[ink] (1.45*\i,-1) circle (2.2pt);}
-  \fill[ink] (0,0) circle (2.6pt);
-\end{tikzpicture}\hspace{4pt}\par
-\vspace{10pt}
-{\sffamily\color{ink}\large\bfseries Michał Basiura}\hspace{1em}%
-{\sffamily\small\href{\orcidurl}{0009-0005-4767-9414}}\hfill
-{\sffamily\small\href{\question}{Rosenfeld's counting problem}}\par
-{\sffamily\small\color{muted}Research directed by Michał Basiura. AI systems developed the proof, code and exposition.}
-
-\vspace{8pt}
+\papertitle{Square-free words\\from adaptive lists}{Directed by Sinity. AI systems developed the proof, code and exposition.}
 A \emph{square} is two consecutive copies of the same nonempty block. For example,
 \word{012102} is square-free, whereas \word{01\textcolor{clay}{2020}} ends in a square.
 Write $T_n$ for the number of square-free words of length $n$ on the alphabet
 $\{0,1,2\}$. What happens if the available letters can change at every step?
 
-\vspace{10pt}
-\hairline
-\vspace{7pt}
-\orient{THEOREM}\par
-In a rooted tree of depth $n$, give every vertex at depth less than $n$ three children.
+\thmbox{THEOREM}{In a rooted tree of depth $n$, give every vertex at depth less than $n$ three children.
 Label its three outgoing edges by distinct letters, with no restriction on how the
 labels at different vertices are related. Then
-{\color{ink}\fontsize{14.8}{19}\selectfont
-\[
-   \#\{\text{square-free paths of length } n \text{ from the root}\}
-     \ \ge\ \textcolor{jade}{T_n}.
-\]}
+\[ \mbox{\color{ink}\fontsize{14.8}{19}\selectfont$\#\{\text{square-free paths of length } n \text{ from the root}\}
+     \ \ge\ \textcolor{jade}{T_n}$\,.}\]
 The bound is sharp for every $n$. Giving the same three letters at every vertex
-attains equality. The three crosses above show why only six of the nine paths
-of length two survive in that example.
-\vspace{9pt}
-\hairline
-\vspace{8pt}
+attains equality.}
+
+This has a consequence for graphs: \hyperref[sec:cycles]{every cycle can be coloured without repetitions from any
+lists of four colours}, in at least $4\,T_{n-1}$ ways if it has $n$ vertices. That such colourings exist was an open question in two surveys. It also follows at once from Rosenfeld's theorem of November 2026; the count is ours.
+
+\begin{center}
+\begin{tikzpicture}[x=6.6mm,y=10mm,line cap=round,font=\sffamily\footnotesize]
+% #1 first letter, #2 its x, #3 offset, #4 second letter
+\newcommand{\alive}[4]{\draw[jade,line width=.8pt] (#2,-1)--(#2+#3,-2);
+  \node[circle,fill=jade,text=white,inner sep=0pt,minimum size=10.5pt,font=\ttfamily\footnotesize] at (#2+#3,-2) {#4};}
+\newcommand{\dead}[4]{\draw[clay,densely dashed,line width=.7pt] (#2,-1)--(#2+#3,-2);
+  \node[circle,draw=clay,fill=white,text=clay,inner sep=0pt,minimum size=10.5pt,line width=.6pt,font=\ttfamily\footnotesize] at (#2+#3,-2) {#4};}
+\newcommand{\treetop}{\foreach \x/\l in {-3/0,0/1,3/2}{\draw[muted,line width=.8pt] (0,0)--(\x,-1);}
+  \fill[ink] (0,0) circle (2.4pt);}
+\newcommand{\letters}{\foreach \x/\l in {-3/0,0/1,3/2}{
+  \node[circle,fill=ink,text=white,inner sep=0pt,minimum size=10.5pt,font=\ttfamily\footnotesize] at (\x,-1) {\l};}}
+\begin{scope}\treetop
+\dead{0}{-3}{-.9}{0}\alive{0}{-3}{0}{1}\alive{0}{-3}{.9}{2}
+\alive{1}{0}{-.9}{0}\dead{1}{0}{0}{1}\alive{1}{0}{.9}{2}
+\alive{2}{3}{-.9}{0}\alive{2}{3}{0}{1}\dead{2}{3}{.9}{2}\letters
+\node[text=ink,font=\sffamily\small] at (0,-2.72) {always $\{0,1,2\}$: \textbf{6} words};\end{scope}
+\begin{scope}[xshift=76mm]\treetop
+\dead{0}{-3}{-.9}{0}\alive{0}{-3}{0}{1}\alive{0}{-3}{.9}{2}
+\alive{1}{0}{-.9}{0}\dead{1}{0}{0}{1}\alive{1}{0}{.9}{2}
+\alive{2}{3}{-.9}{0}\alive{2}{3}{0}{1}\alive{2}{3}{.9}{3}\letters
+\node[text=ink,font=\sffamily\small] at (0,-2.72) {$\{0,1,3\}$ after \word{2}: \textbf{7} words};\end{scope}
+\end{tikzpicture}
+\end{center}
+\vspace{-5pt}
+\figcaption{1}{Words of length two. Dashed branches end in a square. Left: the same three letters at every vertex,
+$T_2=6$ words. Right: after \word{2} the letters \word{0}, \word{1}, \word{3} are offered instead, which leaves seven.}
 
 The outgoing list can depend on the entire word already read. Restricting the list to
 depend only on depth gives the fixed-list conjecture. Rosenfeld raised both versions
@@ -146,11 +228,46 @@ short check. We identify two earlier edges of that repetition and show how the
 surplus at those edges covers the entire loss. This leaves a finite collection of
 integer inequalities. A single stabilized vector suffices for all remaining lengths.
 
-\vfill
-{\small\sffamily\color{muted}\bd{Verification.} Lean 4 checks both the fixed and adaptive theorems.
-The \href{https://github.com/Sinity/square-free-lists}{source repository} includes the full formal proof and two exact computational checks.}
+For lists fixed in advance the minimum is attained only in the obvious way:
+\hyperref[sec:rigid]{Section 12} proves in Lean that equality forces every list
+to be the same three letters. \hyperref[sec:evidence]{Section 13} reports exact
+computations for lists of four, five and six letters, which suggest that the
+same comparison holds there.
 
-\newpage
+\subsection*{Colouring cycles from lists}\phantomsection\label{sec:cycles}
+A colouring of the vertices of a graph is \emph{nonrepetitive} if no path has a colour sequence
+of the form $XX$. A graph is \emph{nonrepetitively $k$-choosable} if such a colouring
+exists whenever each vertex must take its colour from a given list of $k$ colours.
+
+\stmt{COROLLARY} Let $n\ge3$, and give each vertex of the cycle $C_n$ a list of four colours. Then at least
+$4\,T_{n-1}$ colourings from these lists are nonrepetitive. In particular, every cycle is
+nonrepetitively $4$-choosable.
+\pf Let $v_1,\dots,v_n$ be the vertices in order. Choose any colour $c$ from the list of $v_1$ and delete $c$ from the
+other lists. They still have at least three colours. By the theorem the path $v_2\cdots v_n$ has at least
+$T_{n-1}$ nonrepetitive colourings from them. In each of these colourings of the cycle, a path through $v_1$
+contains the colour $c$ exactly once, so its sequence is not of the form $XX$. A path that avoids $v_1$ is part
+of $v_2\cdots v_n$. The four choices of $c$ give different colourings. Finally $T_{n-1}>0$, by Thue's theorem \cite{4}. \sq
+
+The lists may even be revealed one at a time around the cycle, each depending on the colours chosen so far: there are still at least $4\,T_{n-1}$ nonrepetitive colourings that follow the lists. Lean has checked the corollary (\lean{SquareFreeCycles.count}, \lean{SquareFreeCycles.exists_colouring}) and this stronger form (\lean{SquareFreeCycles.adaptive_count}). 
+
+Dujmovi\'c, Joret, Kozik and Wood asked whether every cycle is nonrepetitively $4$-choosable, and proved the bound $5$ by the same deletion of one colour \cite{8}. The question is repeated in the survey \cite[Question~13]{5}. The first question of \cite[Open Problem~3.9]{6} is whether lists of four colours suffice for infinitely many
+cycles; its other questions are not touched here. We found no published answer. But the existence of the colourings also follows at once from the theorem that Rosenfeld
+posted on 23~November 2026: lists of three letters always admit square-free words of every length \cite[Theorem~1.1]{2}. With the same proof it gives the
+corollary without the number. What we add is the count $4\,T_{n-1}$. It is attained for $n=3$, but not in general, and
+on a cycle equal lists are not the worst case among lists revealed one at a time: for $n=6$ an exact computation gives $408$ colourings from equal lists
+and a minimum of $360$.
+
+For $n=5,7,9,10,14,17$ lists of three colours do not suffice, because these cycles have no nonrepetitive colouring with three
+colours. For all other $n\ge3$ three colours are enough if all lists are equal, as Currie proved \cite{7}. Which cycles are nonrepetitively $3$-choosable remains open.
+
+The same argument works for some other graphs. If deleting $k$ vertices leaves disjoint paths, then the graph is
+nonrepetitively $(k+3)$-choosable: give the $k$ vertices different colours and delete these from all other lists. So four
+colours suffice for a path with one more vertex joined to any of its vertices, and for a cycle with one chord.
+
+\lead{Verification.}Lean 4 checks the fixed and adaptive theorems and the
+rigidity theorem of Section 12; Section 10 states exactly what ran.
+The \href{https://github.com/Sinity/square-free-lists}{source repository} includes the formal proofs and two exact computational checks.
+
 \parttitle{1}{Comparing continuations}
 
 Write $F(s,j)$ for the number of ways to append $j$ letters to a word $s$ on a fixed
@@ -200,7 +317,6 @@ letters and their overlaps. Long squares require a second argument. We give
 that argument first, so that the finite check in Sections 6 and 7 has a precise
 list of inequalities to verify.
 
-\newpage
 \parttitle{2}{Accounting on the tree}
 
 Identify a vertex with the word on its path from the root. This is unambiguous
@@ -248,7 +364,6 @@ In particular the incoming fee of a first error reduces its own cost. This fee
 will never be needed by any other error, since every edge used to pay for
 a descendant ends at a valid vertex.
 
-\newpage
 \parttitle{3}{Two edges in a missed square}
 Write the chosen error as $w=PXX$ and put $q=|X|$. Let $t$ be the position
 of the last fresh edge in the first $X$, numbering the whole word from one.
@@ -278,8 +393,6 @@ $UZ$. Both $t,t'$ are valid edges, with $|V|\ge |U|\ge3$. We have
  e=|UZ|=c+r+h-1<q .                                   \tag{4}
 \end{equation}
 
-\vspace{8pt}\hairline\vspace{7pt}
-\orient{A SQUARE OF PERIOD FOURTEEN}\par
 \begin{center}
 \begin{tikzpicture}[x=4.9mm,y=6.4mm,line cap=round]
   \foreach \i in {0,14}{
@@ -296,8 +409,7 @@ $UZ$. Both $t,t'$ are valid edges, with $|V|\ge |U|\ge3$. We have
     \node[text=clay,font=\small] at (\j,-.98) {$\z$};}
 \end{tikzpicture}
 \end{center}
-\vspace{-6pt}
-{\small Here $P=\ee$, $s=\word{1013}$, $y=\word{103}$ and $Z=\word{010}$.
+\figcaption{2}{A square of period fourteen. Here $P=\ee$, $s=\word{1013}$, $y=\word{103}$ and $Z=\word{010}$.
 The palette is $\{0,1,3\}$. The first $\word{2}$ lies seven places before
 $t=11$, and its copy at $t'=18$ ends the second charged edge.
 The complete square is the first repetition.}
@@ -310,7 +422,6 @@ Then $\word{2}$ arrives and changes the palette. By this point the last four
 letters agree with those fourteen places earlier. To finish the square,
 the remaining ten letters have to be $\word{0121013103}$.
 
-\newpage
 \parttitle{4}{Disjoint intervals pay for the echo}
 
 At the prefix ending at $t'$ put $j'=n-t'$ and $m=\max(p,e)+1$. Both are fixed
@@ -356,7 +467,6 @@ This uses (1) again to replace $W_k$ by $W_{n-t}\beta^{-(q+r)}$.
 The second rate will usually be $0.075$. For exceptional small $j'$ we
 charge less at the echo and use the exact short-horizon bound at the error.
 
-\newpage
 \parttitle{5}{Pricing the first edge}
 
 Fix the prefix ending at $t$. Read backwards, assigning offset zero to the new
@@ -399,7 +509,6 @@ other parents we use the safe overestimate $\rho(j')$ whenever their length
 is at least $p-1$ and $j'\ge3$. The two components add and are measured in
 units of $W$ at the child horizon. Each component is zero outside its stated conditions.
 
-\newpage
 \parttitle{5.1}{From an infinite sum to a finite scan}
 
 \subsection*{The two smaller caps}
@@ -446,7 +555,6 @@ $d(p,Y)/(1-\beta^{-1-|Y|})$. Compute the other entries in descending order
 of $a$, taking the maximum over legal completions of the observed suffix.
 Beyond depth $H$, the retained sum is constant and the discount only improves.
 
-\newpage
 \parttitle{6}{What a state has to remember}
 
 Each completed block of the backwards scan contributes $\beta^{-a}d(a,Y)$.
@@ -490,7 +598,6 @@ be empty. Join positions known equal from ranks $0,1,2$ or recorded overlaps.
 A true mask is a union of the resulting classes. We need only a superset of
 the possible masks.
 
-\newpage
 \parttitle{6.1}{From masks to a local inequality}
 Exclude a candidate fresh mask in the following three cases.
 
@@ -536,7 +643,6 @@ different fresh letter, and suffix inclusion bounds the omitted contribution.
 The check uses all 159 possible $s$ of lengths $3$ to $12$ with three letters.
 Even when $|s|=12$ we charge the second fee as for a longer pure history.
 
-\newpage
 \parttitle{7}{One vector for every large horizon}
 
 Before three distinct letters occur, only $\ee,\word{0},\word{01},\word{010}$
@@ -584,10 +690,9 @@ Together with (1) and (2) they prove (3) at every horizon. The two payments
 therefore prove the theorem, subject to the reference estimates and the
 finite computations that follow.
 
-\newpage
 \parttitle{8}{A common scale for ternary counts}
 
-Here we specialize Rosenfeld's overlap construction and long-square deletion argument [2, Sections 4--5] to a fixed alphabet. Set $b=36$. Keep the last $b$ letters, or all
+Here we specialize Rosenfeld's overlap construction and long-square deletion argument \cite[Sections 4--5]{2} to a fixed alphabet. Set $b=36$. Keep the last $b$ letters, or all
 available letters if fewer, newest first and renamed in order of first appearance.
 For $1\le i\le b$ also keep the matching lengths $r_i$ of Section 6. Reaching
 $r_i=i$ rejects a transition. Let $Q$ be the matrix counting remaining
@@ -636,7 +741,6 @@ and permuting the alphabet gives
 There are six images because $s$ uses at least two letters. This is why $s$
 is read as written even though the states store newest letters first.
 
-\newpage
 \parttitle{9}{Keeping cancellation in the error bound}
 
 Fix $s$. The short counts through $k=50$ are exact since $k+l\le63$.
@@ -682,7 +786,6 @@ Choose $P,N\ge0$ bounding $D_T^+\le P Z_T$ and $D_T^-\le N Z_T$ in
 every coordinate, and bounding the empty coordinates in the same way for
 $b+1-l\le t<T$.
 
-\newpage
 \parttitle{9.1}{Summing over the missed periods}
 
 Fix a period $q>b$ in (8). It can contribute in (9) only at indices with
@@ -728,31 +831,28 @@ a vector. Consequently every operation in Sections 8 and 9 agrees with the
 calculation on the full graph. This argument does not require that the
 quotient remember square-freeness for arbitrary future lengths.
 
-\newpage
 \parttitle{10}{Verification and reproducibility}
 \label{sec:replay}
 The companion source contains a single entry point. Run
-\texttt{python3 verify.py} from its root, with Python 3.10 or later and a
+\lean{python3 verify.py} from its root, with Python 3.10 or later and a
 C++20 compiler supporting unsigned 128-bit integers. The script works in a
 temporary directory, rebuilds both tables, compares them byte for byte with
 the supplied data, and checks the finite and stationary inequalities.
 All decisions in the proof use integer or rational comparisons.
 
-\vspace{7pt}
-\hairline
-\vspace{6pt}
-{\sffamily\small
-\begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}rl@{}}
-\textbf{Calculation}&\textbf{Size}&\textbf{Check}\\[4pt]
+\begin{center}\small
+\begin{tabular}{@{}lrl@{}}
+\toprule
+\textsf{\textbf{Calculation}}&\textsf{\textbf{Size}}&\textsf{\textbf{Check}}\\
+\midrule
 Ternary histories & $217$ & $10\,850$ short counts and $434$ endpoints\\
 First fees & $2\,580$ pairs & Both reset shapes, depth $28$\\
 Mixed states & $1\,627\,781$ & $24\,245\,574$ actions\\
 Fresh resets & $159$ & All short steps and the stationary vector\\
-Final sweep & $117$ & Maximum entry decrease $0$
-\end{tabular*}}
-\vspace{7pt}
-\hairline
-\vspace{7pt}
+Final sweep & $117$ & Maximum entry decrease $0$\\
+\bottomrule
+\end{tabular}
+\end{center}
 
 Numbering sweeps from zero, the first unchanged sweep has minimum margin
 $4\,362\,263$ in units of $10^{-8}$ in the stationary checks of (7). The graph
@@ -762,6 +862,19 @@ $130\,905\,636$ admissible pairs at each of the two boundaries, from horizon
 $49$ to $50$ and from the stationary vector to itself. The number of sweeps
 is immaterial: only the inequalities on the final vector and its initial upper
 bound are used. This completes the proof. \sq
+
+\subsection*{What Lean checks}
+The repository's \lean{lean} directory proves the fixed-list statement as
+\lean{OMA.solution} and the adaptive statement as \lean{SquareFreeLists.adaptive},
+against the catalogue definitions of the Left to Solve problem~\cite{3}, with Lean~4.37.1\
+and a pinned Mathlib. After \lean{lake exe cache get}, the command \lean{python3 build.py -j 2} builds the project and prints the axioms of
+these theorems and of those on cycles and in Section~12: only \lean{propext}, \lean{Classical.choice} and
+\lean{Quot.sound}. No \lean{sorry}, \lean{native_decide} or custom axiom occurs.
+Every module of the project was compiled from nothing in a fresh clone; only Mathlib came precompiled. This took a little more than three hours on one desktop machine, with at most $5.5$~GB of memory. The six main theorems are restated in \lean{lean/Challenge.lean} for the tool Comparator, which compares the statements and can check the proofs with other kernels too. Its run on this version had not finished at the time of release; the README of the repository will give the result. The command is \lean{lake comparator -}\kern0pt\lean{-config comparator.json}.
+
+
+The corollary on cycles is proved in the namespace \lean{SquareFreeCycles}: \lean{count} and \lean{exists_colouring} for lists fixed in advance, and
+\lean{adaptive_count} for lists revealed one at a time. These theorems depend on the same three axioms. The remark on graphs that become disjoint paths after $k$ vertices are deleted is not in Lean.
 
 \subsection*{Arithmetic range}
 On the ternary side, every continuation allowed at a state is itself allowed
@@ -779,7 +892,6 @@ denominators and rounded weight multipliers are at most $2\cdot10^8$.
 Products are evaluated in 64 bits. Equality of states is tested on the full
 keys. Hash collisions have no effect on the verification.
 
-\newpage
 \parttitle{11}{Notes on the proof and sources}
 \subsection*{What the finite checks establish}
 The executable reconstructs the reference histories, the truncated sums over
@@ -806,30 +918,201 @@ the fixed alphabet at equality. The disjointness argument for the echo and
 the use of signed differences for the reference bounds make the remaining
 finite comparisons possible.
 
-\vspace{9pt}
-\hairline
-\vspace{8pt}
-\orient{REFERENCES}
-\entry{1}{Matthieu Rosenfeld.
-\href{https://arxiv.org/abs/2104.09965}{\emph{Avoiding squares over words with lists of size three amongst four symbols}}.
-arXiv:2104.09965 (2021). See the \href{\early}{discussion on page 10}
+\parttitle{12}{Only constant lists attain the minimum}
+\label{sec:rigid}
+For lists that do not depend on earlier choices, the minimum in the theorem is
+attained only by repeating one alphabet. For a sequence $L=(L_0,\dots,L_{n-1})$
+of finite sets write $N(L)$ for the number of square-free words $w$ of length $n$
+with $w_i\in L_i$ for every $i$.
+
+\thmbox{THEOREM 12.1 (RIGIDITY)}{Let $n\ge1$ and let $L_0,\dots,L_{n-1}$ be sets of three letters each. If
+$N(L)=T_n$, then $L_i=L_0$ for every $i$.}
+
+The proof uses that $T_n>0$ for every $n$. This is Thue's theorem~\cite{4}: there are
+square-free words of every length on three letters. It is proved in Lean as
+well, as \lean{SquareFreeRigidity.ternaryCount_pos}. Let $t(k)$ be the Thue--Morse
+sequence, the parity of the number of ones in the binary expansion of $k$. It contains no overlap, that is, no
+factor $w$ followed by a second copy of $w$ and then by the first letter of $w$. Hence the word with letters
+$t(k+1)-t(k)+1\in\{0,1,2\}$ has no square: summing the differences over a square
+would give an overlap in $t$. In the catalogue definitions, where \lean{listCount} is $N(L)$ and \lean{ternaryCount} is $T_n$,
+the formal statement reads
+
+{\small
+\begin{verbatim}
+theorem SquareFreeRigidity.unconditional (n : ℕ) (hn : 1 ≤ n) (α : Type)
+    (L : Fin n → Finset α) (hL : ∀ i, (L i).card = 3)
+    (heq : listCount L = ternaryCount n) :
+    ∀ i : Fin n, L i = L ⟨0, hn⟩
+\end{verbatim}}
+
+\begin{center}
+\begin{tikzpicture}[x=9mm,y=10mm,line cap=round,font=\sffamily\small]
+  \begin{scope}
+    \fill[ink] (0,0) circle (2.3pt);
+    \node[above,color=ink] at (0,0.05) {$\cdots\word{1}\,\word{2}$};
+    \foreach \x/\l in {-1/0,0/1}{
+      \draw[jade,line width=.9pt] (0,0)--(\x,-1.3);
+      \fill[jade] (\x,-1.3) circle (2pt);
+      \node[below,color=jade] at (\x,-1.38) {\word{\l}};}
+    \draw[clay,densely dotted,line width=.8pt] (0,0)--(1,-1.3);
+    \draw[clay,line width=1pt] (.92,-1.38)--(1.08,-1.22) (.92,-1.22)--(1.08,-1.38);
+    \node[below,color=clay] at (1,-1.42) {\word{2}};
+    \node[color=muted] at (0,-2.35) {$L_i=\{0,1,2\}$: two live children};
+  \end{scope}
+  \begin{scope}[xshift=62mm]
+    \fill[ink] (0,0) circle (2.3pt);
+    \node[above,color=ink] at (0,0.05) {$\cdots\word{1}\,\word{2}$};
+    \foreach \x/\l in {-1/0,0/1,1/3}{
+      \draw[jade,line width=.9pt] (0,0)--(\x,-1.3);
+      \fill[jade] (\x,-1.3) circle (2pt);
+      \node[below,color=jade] at (\x,-1.38) {\word{\l}};}
+    \node[color=muted] at (0,-2.35) {$L_i=\{0,1,3\}$: three live children};
+  \end{scope}
+\end{tikzpicture}
+\end{center}
+\figcaption{3}{The two cases at a word ending in \word{12}. Offering the last letter \word{2}
+again wastes a place in the list; offering \word{3} in its place gives a third continuation.}
+
+\subsection*{Idea of the proof}
+Repeating the letter just written creates the square $xx$ at once, so offering
+that letter costs nothing. Any other letter opens a subtree that contains at
+least one word whenever the current word can still be completed. Figure~3
+shows the comparison at a word ending in \word{2}. For instance with $n=3$, the
+lists $\{0,1,2\},\{0,1,2\},\{0,1,3\}$ leave $14$ words while $T_3=12$.
+
+Suppose the first $i$ lists all equal $B=L_0$. Then every ternary square-free word
+over $B$ is a path of the tree. The comparison theorem applies to every subtree,
+so equality $N(L)=T_n$ passes to every prefix: each subtree attains the ternary
+count of its own root. By the observation above, at a completable word ending in
+$x$ the list $L_i$ must contain $x$. Square-free words of length $n$ over $B$ have
+every letter of $B$ in position $i-1$, by renaming letters. Hence $L_i\supseteq B$,
+and $L_i=B$ since both have three elements.
+
+The formal proof uses the two rooted comparisons of the reduction in
+\lean{CheckChain.lean}: three letters (\lean{H1}, continuing \word{012} is never
+worse than \word{010}) and a first fourth letter (\lean{H2}). Both are proved there
+from the verified tables as \lean{SquareFreeLists.Rooted.h1} and \lean{.h2}.
+
+\subsection*{What was checked}
+\begin{center}\small
+\begin{tabular}{@{}>{\raggedright}p{.44\linewidth}>{\raggedright\arraybackslash}p{.50\linewidth}@{}}
+\toprule
+\textsf{\textbf{File and theorem}}&\textsf{\textbf{Check and result}}\\
+\midrule
+\lean{Rigidity.lean}, 784 lines, imports only Mathlib. In the namespace
+\lean{SquareFreeRigidity}: \lean{rigidity}, \lean{ternaryCount_pos}&
+Left to Solve's pinned Lean and Mathlib. Proves Thue's theorem, and the rigidity theorem with
+\lean{H1} and \lean{H2} as hypotheses. Axioms: \lean{propext}, \lean{Classical.choice},
+\lean{Quot.sound}.\\
+\addlinespace
+\lean{lean/CheckChain.lean}, 1\,194\ lines: \lean{SquareFreeRigidity.unconditional}&
+Part of the ordinary build of the main proof (Section~10).\
+Discharges \lean{H1} and \lean{H2}. Same three axioms.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+A brute-force search agrees for short words: among all fixed list
+sequences over six letters for $n\le5$ and over five letters for $n=6$, no
+non-constant sequence attains $T_n$ (\lean{experiments/unique.py}).
+
+Theorem 12.1 does not extend verbatim to adaptive lists. Below a word with no
+completion the lists are unrestricted, and before three letters have appeared
+different branches may introduce different letters, without losing words.
+
+\parttitle{13}{Computational evidence}
+\label{sec:evidence}
+\textit{This section reports exact computations. Nothing in it is checked in Lean,
+and its statements are evidence and conjectures, not theorems.}
+
+Fix a list size $q\ge3$. Let $A_q(u,k)$ be the minimum number of square-free
+continuations of length $k$ after the word $u$, when an adversary offers $q$
+letters at each step and may see the whole word, and let $F_q(u,k)$ be the
+number of continuations inside one fixed $q$-letter alphabet containing the
+letters of $u$. The program \lean{experiments/qgame.cpp} (driver \lean{runq.py})
+computes both exactly, in integers, on every square-free word up to renaming of
+letters, for $q=3,4,5,6$ and total length up to $13$ ($3\,833\,635$ words).
+
+\subsection*{Observations through length 13}
+\entry{1}{\textbf{A fixed alphabet is optimal.} $A_q(u,k)=F_q(u,k)$ for $q=3,4,5,6$,
+for every history $u$ on at most $q$ letters. The minima at length $13$ are
+$342$, $604\,608$, $43\,220\,940$ and $968\,880\,960$.}
+\entry{2}{\textbf{Fresh letters never help the adversary.} At every history and
+remaining length in that range, continuing with a letter not used before leaves
+at least as many words as continuing with some letter already used.}
+\entry{3}{\textbf{Ties.} For $q=3$ a fresh letter after a word on three letters ties
+with the best old letter only when at most $6$ letters remain after it; ties
+occur with $0$, $1$, $2$, $4$, $5$ and $6$ letters remaining. The checker of
+Section 10 gives a strict margin at every remaining length from $7$ to $49$ and
+in the stationary range. So, granting that margin, an adaptive rule attaining
+$T_n$ offers exactly the three letters already used at every completable word
+on three letters with at least $8$ letters still to come. (The Lean proof only
+states the comparison with $\le$.) For $q=4,5,6$ ties occur with up to $5$
+letters remaining.}
+
+\stmt[clay]{CONJECTURE 13.1}
+For every $q\ge3$ and $n$, $q$-element lists, even adaptive ones, leave at least as
+many square-free words of length $n$ as one fixed $q$-letter alphabet.\upr
+
+\subsection*{The prefix trees do not embed}
+A stronger approach would map the tree of ternary square-free words injectively
+into the tree of compatible words, preserving prefixes. This fails even for
+fixed lists. Over the alphabet $\{0,1,2,3\}$ with $n=18$, take any first list
+containing \word{0}, followed by the $17$ lists that omit, in order, the letters
+\word{10000000112000000}. Under the first letter there are $464$ ternary leaves
+and $7\,581$ compatible leaves below \word{0}, yet no prefix-preserving injection
+exists (\lean{experiments/tree-obstruction.py}, an exact recursive search). The
+main theorem still gives the count inequality for this sequence; only the
+tree strategy fails.
+
+\subsection*{Changes}
+\lead{Version 4.}
+The introduction has a new corollary: nonrepetitive colourings of cycles from lists of four colours, also proved in Lean. The Lean project moved to Lean~4.37.1 and was compiled from nothing, with the theorem of Section~12 and the corollary included (Sections 10 and~12). Everything else is as in version 3.
+
+\lead{Version 3.}
+Theorem 12.1 no longer has the hypothesis $T_n>0$. Thue's theorem, which version 2
+cited, is proved in Lean, and Section 12 is changed accordingly. Everything else is
+as in version 2.
+
+\lead{Version 2.}
+Version 1 (21 December 2026) contained Sections 1--11. Version 2 adds the rigidity
+theorem of Section 12, checked in Lean, and the computational evidence of Section 13
+for lists of three to six letters, including the failure of prefix-tree embeddings.
+Section 10 now states the scope of the Lean verification. The proof of the main
+theorem is unchanged.
+
+\references
+\bibentry{1}{Matthieu Rosenfeld,
+\href{https://arxiv.org/abs/2104.09965}{\emph{Avoiding squares over words with lists of size three amongst four symbols}},
+arXiv:2104.09965 (2021); Math.\ Comp. \textbf{91} (2022), 2489--2500,
+\href{https://doi.org/10.1090/mcom/3732}{doi:10.1090/mcom/3732}. See the \href{\early}{discussion on page 10}
 of both counting questions.}
-\entry{2}{Matthieu Rosenfeld.
-\href{https://arxiv.org/abs/2611.26768}{\emph{Avoiding squares over words with lists of size three}}.
+\bibentry{2}{Matthieu Rosenfeld,
+\href{https://arxiv.org/abs/2611.26768}{\emph{Avoiding squares over words with lists of size three}},
 arXiv:2611.26768 (2026). See Theorems 1.1 and 1.2, the bounded-period
 construction, and the counting question in \href{\question}{Section 8}.}
-\entry{3}{Left to Solve.
+\bibentry{3}{Left to Solve,
 \href{\lts}{\emph{Do identical three-letter lists minimize the number of square-free words?}}
 The formal problem concerns lists fixed before the word is read.}
+\bibentry{4}{Axel Thue, \emph{Über unendliche Zeichenreihen},
+Norske Vid. Selsk. Skr. I Mat.-Nat. Kl. Christiania \textbf{7} (1906), 1--22.}
 
-\vfill
-\hairline
-\vspace{8pt}
-{\small\sffamily\color{muted}
-\bd{Provenance.} Michał Basiura selected and directed this research project.
+\bibentry{5}{Erika \v{S}krabu\v{l}\'akov\'a,
+\href{https://arxiv.org/abs/1508.02559}{\emph{The Thue choice number versus the Thue chromatic number of graphs}},
+arXiv:1508.02559 (2015). See Section 3.1.2.}
+\bibentry{6}{David R. Wood, \href{https://arxiv.org/abs/2009.02001}{\emph{Nonrepetitive graph colouring}},
+Electron.\ J.\ Combin., Dynamic Survey DS24 (2021). Numbering as in arXiv:2009.02001.}
+\bibentry{7}{James D. Currie, \href{https://www.combinatorics.org/v9i1n10}{\emph{There are ternary circular square-free words of length $n$ for $n\ge18$}},
+Electron.\ J.\ Combin.\ \textbf{9} (2002), N10. The six exceptions are stated in the introduction.}
+\bibentry{8}{Vida Dujmovi\'c, Gwena\"el Joret, Jakub Kozik and David R. Wood,
+\href{https://arxiv.org/abs/1112.5524}{\emph{Nonrepetitive colouring via entropy compression}}, arXiv:1112.5524. The question is among the open problems at the end.}
+
+\provenance{Sinity selected and directed this research project.
 OpenAI Codex and Claude Fable agents developed and reviewed the mathematical
 argument. Codex agents wrote the programs, formalized both theorems in Lean
 and prepared this manuscript. The checker reports only the three standard
-axioms. No human mathematical review is claimed.}
-\label{lastpage}
+axioms. In version 2 a Claude agent proved the rigidity theorem in Lean and ran the
+computations of Section 13; an independent search by another agent found no
+non-constant minimizer for $n\le7$.
+In version 3 Claude agents proved Thue's theorem in Lean. In version 4 a Claude agent noticed the corollary on cycles. No human mathematical review is claimed.}
 \end{document}

@@ -8,7 +8,16 @@ project:
     list is at least the number of square-free words of length n over a fixed
     three-letter alphabet. The same bound holds when each list may depend on
     all letters chosen before it. This proves the counting comparison suggested
-    by Matthieu Rosenfeld. The proof compares the adaptive count with ternary
+    by Matthieu Rosenfeld. For lists fixed in advance, the minimum is attained
+    only if all lists are equal. A consequence for graphs: if every vertex of
+    a cycle with n vertices has a list of at least four colours, then at least
+    4 T(n-1) colourings from the lists are nonrepetitive, where T(m) is the
+    number of ternary square-free words of length m. Nonrepetitive means that
+    on no arc of 2k ≤ n vertices, k ≥ 1, do the two halves have the same
+    colours in the same order. The count also holds when the lists are
+    revealed one vertex at a time, each depending on the colours chosen so
+    far. In particular every cycle has a nonrepetitive colouring from any
+    lists of four colours. The proof compares the adaptive count with ternary
     continuations through a potential on a finite automaton of recent
     histories. The Lean kernel checks the finite certificate, which covers
     2,076,168 rows including auxiliary histories. (The figures 1,627,781
@@ -19,14 +28,14 @@ project:
   license: "Apache-2.0"
 classification:
   arxiv: ["math.CO"]
-  msc2020: ["68R15", "05A20"]
+  msc2020: ["68R15", "05A20", "05C15"]
 sources:
   - title: "Avoiding squares over words with lists of size three"
     authors: ["Matthieu Rosenfeld"]
     type: paper
     relationship: formalizes
     id: "https://arxiv.org/abs/2611.26768"
-    note: "Section 8 states the counting question for three-element lists. The definitions follow the Left to Solve statement below."
+    note: "Section 8 states the counting question for three-element lists. The definitions follow the Left to Solve statement below. Theorem 1.1 there also implies at once that every cycle has a nonrepetitive colouring from lists of four colours; the lower bound on their number comes from this project."
   - title: "Left to Solve statement square-free-words-from-three-letter-lists"
     authors: ["Guillaume Baud", "Left to Solve contributors"]
     type: other
@@ -39,6 +48,18 @@ sources:
     relationship: background
     id: "https://arxiv.org/abs/2104.09965v2"
     note: "Page 10 suggests the comparison with the ternary count."
+  - title: "Square-free words from adaptive lists"
+    authors: ["Sinity"]
+    type: paper
+    relationship: formalizes
+    id: "https://hexagonmath.org/2612.05606"
+    note: "The paper of this project. Theorem 12.1 is SquareFreeRigidity.unconditional. Version 4 adds the corollary on cycles."
+  - title: "Nonrepetitive colouring via entropy compression"
+    authors: ["Vida Dujmović", "Gwenaël Joret", "Jakub Kozik", "David R. Wood"]
+    type: paper
+    relationship: background
+    id: "https://arxiv.org/abs/1112.5524"
+    note: "Asks whether every cycle is nonrepetitively 4-choosable and proves the bound 5 by deleting one colour, the step used here."
 related_formalizations:
   - id: "https://github.com/lefttosolve2/open-math-agents/blob/a1b7838a4c0d924b38d9067664d5449f1b6970ab/statements/square-free-words-from-three-letter-lists.lean"
     relationship: builds-on
@@ -47,21 +68,25 @@ status:
   scope: >-
     The fixed-list theorem for every length n ≥ 1 and every type of letters,
     exactly as in the Left to Solve statement, and the adaptive version in
-    which each list may depend on the prefix chosen so far.
+    which each list may depend on the prefix chosen so far. For fixed lists,
+    only constant lists attain the minimum. For cycles with n ≥ 1 vertices and
+    lists of at least four colours, the lower bound 4 T(n-1) for the number of
+    nonrepetitive colourings, for fixed lists and for lists revealed one
+    vertex at a time, and the existence of such a colouring.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
 automation:
   methods:
     - method: agent
-      models: ["OpenAI GPT-6.3 Astra", "Anthropic Claude Fable 5.2", "Anthropic Claude Opus 5.5"]
+      models: ["OpenAI GPT-6.3 Astra", "Anthropic Claude Fable 5.2", "Anthropic Claude Opus 5.5", "Anthropic Claude Opus 5.6"]
       framework: "OpenAI Codex and Claude Code"
       tool_setup: >-
         Coordinated agents developed the argument, computed the certificate
         with two independent exact checkers, and wrote the Lean proof. Lean
-        and Mathlib checked it. For the submitted snapshot, Comparator with
-        Lean's kernel and con-ron accepted the proof; the advisory NanoDa
-        replay reached its time limit before giving a verdict.
+        and Mathlib checked it: every module of the submitted snapshot was
+        compiled from nothing. A local Comparator run for this snapshot had
+        not finished when it was submitted.
       prompting_notes: "Solve the Left to Solve problem square-free-words-from-three-letter-lists with a complete Lean proof."
   spend_usd: "Subscription usage, cost not separately measured."
   notes: >-
@@ -72,7 +97,9 @@ automation:
 fidelity:
   divergences: >-
     None in the formal statement of OMA.solution relative to the Left to
-    Solve formalization. The adaptive count countFrom is defined here. The
+    Solve formalization. The adaptive count countFrom and Nonrepetitive are
+    defined here. The vertices of the cycle are the elements of ZMod n in
+    cyclic order; for n ≥ 3 this is the usual notion on the cycle graph. The
     Lean certificate covers 2,076,168 rows, including auxiliary histories,
     and differs in representation from the paper's computational checkers.
 review:
@@ -88,6 +115,22 @@ alignment:
       status: proved
     - source: "Rosenfeld, adaptive lists"
       lean: "SquareFreeLists.adaptive"
+      module: "Solution"
+      status: proved
+    - source: "Square-free words from adaptive lists, Theorem 12.1"
+      lean: "SquareFreeRigidity.unconditional"
+      module: "Solution"
+      status: proved
+    - source: "Square-free words from adaptive lists, version 4, corollary on cycles, lists revealed one at a time"
+      lean: "SquareFreeCycles.adaptive_count"
+      module: "Solution"
+      status: proved
+    - source: "Square-free words from adaptive lists, version 4, corollary on cycles, count for fixed lists"
+      lean: "SquareFreeCycles.count"
+      module: "Solution"
+      status: proved
+    - source: "Square-free words from adaptive lists, version 4, corollary on cycles, existence"
+      lean: "SquareFreeCycles.exists_colouring"
       module: "Solution"
       status: proved
 acknowledgements: "Matthieu Rosenfeld, Guillaume Baud and the Left to Solve contributors, BeiningWu for the first-new-letter reduction, and the Lean and Mathlib communities."

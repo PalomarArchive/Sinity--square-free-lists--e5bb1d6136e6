@@ -3,7 +3,11 @@
   "solution_module": "Solution",
   "theorem_names": [
     "OMA.solution",
-    "SquareFreeLists.adaptive"
+    "SquareFreeLists.adaptive",
+    "SquareFreeRigidity.unconditional",
+    "SquareFreeCycles.adaptive_count",
+    "SquareFreeCycles.count",
+    "SquareFreeCycles.exists_colouring"
   ],
   "definition_names": [],
   "permitted_axioms": [
